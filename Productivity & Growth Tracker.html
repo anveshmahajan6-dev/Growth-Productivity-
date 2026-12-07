@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Productivity &amp; Growth Tracker</title>
+<style>
+:root{--bg:#f5f3ff;--surface:rgba(255,255,255,.94);--border:#e9d5ff;--text:#1e1b4b;--muted:#6b5b95;--p1:#7c3aed;--p2:#db2777;--p3:#0891b2;--p4:#f59e0b;--chip:#ede9fe;--good:#059669;--warn:#d97706;--bad:#dc2626;--accent-text:#fff;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0c0a1d;--surface:rgba(26,22,50,.92);--border:#3b2f6b;--text:#f5f3ff;--muted:#c4b5fd;--p1:#a78bfa;--p2:#f472b6;--p3:#22d3ee;--p4:#fbbf24;--chip:#2e1065;--good:#34d399;--warn:#fbbf24;--bad:#f87171;--accent-text:#0c0a1d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);background-image:radial-gradient(900px 500px at 10% -10%,rgba(124,58,237,.18),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgba(219,39,119,.14),transparent 60%);background-attachment:fixed;color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.sidebar{background:linear-gradient(170deg,#4c1d95 0%,#7e22ce 45%,#be185d 100%);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;box-shadow:4px 0 24px rgba(76,29,149,.25);overflow-y:auto}
+.brand{font-weight:750;font-size:17px;padding:0 8px;display:flex;align-items:center;gap:10px}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#fde047,#fb923c,#f472b6);display:grid;place-items:center;font-size:18px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+#nav{display:flex;flex-direction:column;gap:4px}
+#nav button{text-align:left;background:transparent;border:0;padding:10px 12px;border-radius:12px;color:rgba(255,255,255,.85);cursor:pointer;font-weight:550;display:flex;gap:10px;align-items:center;transition:background .15s,transform .15s;box-shadow:none}
+#nav button:hover{background:rgba(255,255,255,.14);color:#fff;transform:translateX(2px)}
+#nav button.active{background:#fff;color:#6d28d9;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.sidebar .ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:none}
+main{padding:30px clamp(16px,4vw,44px);max-width:1180px;width:100%}
+.page-head{margin-bottom:20px}
+.page-head h1{margin:0 0 4px;font-size:28px;letter-spacing:-.02em;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.page-head p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.card{background:var(--surface);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 10px 30px -12px rgba(124,58,237,.25)}
+.card.accent{border-top:4px solid var(--p2)}
+.card h2{font-size:16px;margin:0 0 12px;font-weight:700}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.metric{color:#fff;border:0;position:relative;overflow:hidden;margin-bottom:0}
+.metric::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.18)}
+.metric .label{font-size:12px;opacity:.9;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.metric .value{font-size:30px;font-weight:750;letter-spacing:-.02em;margin-top:6px}
+.g1{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+.g2{background:linear-gradient(135deg,#db2777,#f43f5e)}
+.g3{background:linear-gradient(135deg,#0891b2,#06b6d4)}
+.g4{background:linear-gradient(135deg,#f59e0b,#f97316)}
+.g5{background:linear-gradient(135deg,#059669,#10b981)}
+.g6{background:linear-gradient(135deg,#4f46e5,#2563eb)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+input[type=date],input[type=time],input[type=search],input[type=text]{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:9px 12px;outline:none}
+input:focus,textarea:focus{border-color:var(--p1);box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+textarea{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:14px;resize:vertical;margin:12px 0 10px;outline:none}
+button{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;font-weight:650;box-shadow:0 8px 18px -8px rgba(219,39,119,.6);transition:transform .12s,filter .12s}
+button:hover{transform:translateY(-1px);filter:brightness(1.07)}
+button:disabled{opacity:.6;cursor:wait;transform:none}
+button.ghost{background:var(--surface);color:var(--text);border:1.5px solid var(--border);box-shadow:none}
+button.sm{padding:5px 12px;font-size:12px;border-radius:9px}
+button.danger{background:linear-gradient(135deg,#dc2626,#f43f5e)}
+button.ghost.danger{background:var(--surface);color:var(--bad);border:1.5px solid var(--bad)}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;color:#fff}
+.pill.hp{background:linear-gradient(135deg,#059669,#10b981)}
+.pill.p{background:linear-gradient(135deg,#7c3aed,#2563eb)}
+.pill.a{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.pill.l{background:linear-gradient(135deg,#dc2626,#f43f5e)}
+.pill.neutral{background:var(--chip);color:var(--text)}
+.pill.high{background:linear-gradient(135deg,#dc2626,#f43f5e)}
+.pill.medium{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.pill.ai{background:linear-gradient(135deg,#7c3aed,#db2777)}
+.error{color:var(--bad);font-weight:600}
+.raw{white-space:pre-wrap;background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(219,39,119,.06));border:1px solid var(--border);border-radius:12px;padding:12px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{color:#fff;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;background:linear-gradient(135deg,#0891b2,#7c3aed)}
+.chip:nth-child(3n+2){background:linear-gradient(135deg,#db2777,#f59e0b)}
+.chip:nth-child(3n){background:linear-gradient(135deg,#059669,#0891b2)}
+.score-row{display:flex;gap:20px;align-items:center;margin-bottom:14px}
+.score{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;background:linear-gradient(135deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.score small{font-size:15px;color:var(--muted);margin-left:4px;-webkit-text-fill-color:var(--muted)}
+.meter{display:grid;grid-template-columns:120px 1fr 52px;gap:10px;align-items:center;font-size:12px;margin:6px 0}
+.track{background:var(--chip);border-radius:99px;height:9px;overflow:hidden}
+.fill{background:linear-gradient(90deg,var(--p1),var(--p2),var(--p4));height:100%;border-radius:99px}
+.block{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--chip)}
+.block h3{font-size:13px;margin:0 0 6px;font-weight:700}
+.block ul{margin:0;padding-left:18px}
+.block li{margin:4px 0}
+.block.green{background:rgba(16,185,129,.14)}
+.block.red{background:rgba(244,63,94,.12)}
+.block.amber{background:rgba(245,158,11,.14)}
+.block.blue{background:rgba(8,145,178,.13)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.chart{width:100%;height:auto;display:block}
+.hbar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:12px;margin:8px 0;font-weight:600}
+details summary{cursor:pointer;color:var(--p1);font-weight:700;margin:10px 0}
+.banner{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,#f59e0b,#ec4899,#8b5cf6);color:#fff;padding:12px 18px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;font-weight:600;box-shadow:0 10px 24px -10px rgba(236,72,153,.6)}
+.banner button{background:rgba(255,255,255,.22);box-shadow:none;border:1px solid rgba(255,255,255,.6)}
+.toast{position:fixed;bottom:22px;right:22px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;padding:12px 18px;border-radius:14px;font-size:13px;font-weight:600;z-index:10;box-shadow:0 14px 30px -10px rgba(124,58,237,.6);max-width:360px}
+.check{display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:600}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
+.empty{text-align:center;padding:40px 20px}
+.empty .big{font-size:44px}
+code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:12px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.badge{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;border:1.5px dashed var(--border);background:var(--surface)}
+.badge.on{border-style:solid;border-color:var(--p1);background:linear-gradient(135deg,rgba(124,58,237,.14),rgba(219,39,119,.11))}
+.badge .bi{font-size:30px;filter:grayscale(1);opacity:.45}
+.badge.on .bi{filter:none;opacity:1}
+.guide{display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:var(--chip);margin-bottom:10px}
+.guide .gi{font-size:22px}
+.guide b{display:block;margin-bottom:2px}
+.need{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--border);margin-bottom:10px;background:var(--surface)}
+.chatlog{min-height:240px;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.msg.coach{align-self:flex-start;background:var(--chip)}
+.imp-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+#auth{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:50;padding:20px;overflow:auto}
+.auth-card{width:min(440px,100%)}
+#auth select{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:9px 12px;width:100%}
+#auth input{width:100%}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:sticky;top:0;z-index:4;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px;height:auto}
+  #nav{flex-direction:row}
+  #nav button{white-space:nowrap}
+  .brand .txt{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">🚀</span><span class="txt">Growth Tracker</span></div>
+    <div class="small" style="opacity:.75;padding:0 8px;margin-top:-14px">Tech Fest Edition · Placement Intelligence</div>
+    <nav id="nav"></nav>
+    <button class="ghost" id="themeBtn">🌓 Toggle theme</button>
+    
+    
+  </aside>
+  <main>
+    
+    <div id="banner" class="banner hidden"></div>
+    <section id="view-journal" class="view hidden"></section>
+    <section id="view-summary" class="view hidden"></section>
+    <section id="view-guidance" class="view hidden"></section>
+    <section id="view-dashboard" class="view hidden"></section>
+    <section id="view-insights" class="view hidden"></section>
+    <section id="view-assistant" class="view hidden"></section>
+    <section id="view-history" class="view hidden"></section>
+    <section id="view-reports" class="view hidden"></section>
+    <section id="view-placement" class="view hidden"></section>
+    <section id="view-career" class="view hidden"></section>
+    <section id="view-appguide" class="view hidden"></section>
+    <section id="view-settings" class="view hidden"></section>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ================= Helpers ================= */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromISO = (s) => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const today = () => toISO(new Date());
+const addDays = (s, n) => { const d = fromISO(s); d.setDate(d.getDate()+n); return toISO(d); };
+const dayDiff = (a, b) => Math.round((fromISO(b) - fromISO(a)) / 864e5);
+const weekStart = (s) => { const d = fromISO(s); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return toISO(d); };
+const avg = (arr) => arr.length ? arr.reduce((a,b)=>a+b,0) / arr.length : 0;
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+const fmtMin = (m) => !m ? "0 min" : m >= 60 ? `${+(m/60).toFixed(1)} h` : `${m} min`;
+const titleCase = (s) => s.trim().replace(/\b\w/g, c => c.toUpperCase());
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 3000);
+}
+
+/* ================= Storage (same key as before, data is kept) ================= */
+let KEY = 'pt-tracker-v1';
+const DEFAULT_DB = () => ({ entries: [], settings: { reminderOn: true, reminderTime: "16:00", lastReminded: "" } });
+let db;
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); db = s ? Object.assign(DEFAULT_DB(), s) : DEFAULT_DB(); }
+catch { db = DEFAULT_DB(); }
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch { toast("Could not save: browser storage is unavailable."); }
+}
+
+/* ================= Rule-based reader (works without AI) ================= */
+const CATEGORIES = [
+  {name:"DSA", re:/\b(dsa|data structures?|algorithms?|leetcode|hackerrank|codeforces|dynamic programming|dp)\b/i},
+  {name:"Linux", re:/\b(linux|bash|shell|terminal)\b/i},
+  {name:"Operating Systems", re:/\b(operating systems?|os|deadlocks?|process scheduling|paging)\b/i},
+  {name:"DBMS", re:/\b(dbms|normalization|transactions?)\b/i},
+  {name:"SQL", re:/\b(sql|mysql|postgres|postgresql)\b/i},
+  {name:"Python", re:/\bpython\b/i},
+  {name:"Java", re:/\bjava\b/i},
+  {name:"C/C++", re:/(\bc\+\+|\bc language\b|\bc programming\b|\bc\/c\+\+\b)/i},
+  {name:"Web Development", re:/\b(html|css|javascript|web dev\w*)\b/i},
+  {name:"React", re:/\breact\b/i},
+  {name:"Backend", re:/\b(backend|node\.?js|express|rest api|api)\b/i},
+  {name:"Projects", re:/\b(project|portfolio|build|building)\b/i},
+  {name:"Git & GitHub", re:/\b(git|github)\b/i},
+  {name:"Aptitude", re:/\b(aptitude|quant|quantitative|reasoning|verbal)\b/i},
+  {name:"Communication", re:/\bcommunication\b/i},
+  {name:"English Speaking", re:/\b(english|speaking)\b/i},
+  {name:"Interview Prep", re:/\b(interview|mock|hr round)\b/i},
+  {name:"College Studies", re:/\b(college|assignments?|semester|lectures?|exams?)\b/i},
+  {name:"Exercise", re:/\b(exercise|workout|gym|running|yoga|jogging|push-?ups?|walk)\b/i},
+  {name:"Reading", re:/\b(read|reading|book)\b/i},
+];
+const UNITS = "commands?|questions?|problems?|pages?|chapters?|videos?|lessons?|topics?|tests?|quizzes|modules?|tasks?|reps?|push-?ups?|km|sets?|words?|sentences?|interviews?|sessions?";
+const UNIT_WORD = new RegExp(`^(${UNITS})$`, "i");
+const STOP_WORDS = new Set("i a an the and or of to for on in with at by from my me we today yesterday practiced practice studied study learned learn worked work solved solve did do done made make revised revise read watched completed complete session sessions some few new basics basic about was were been it this that then also missed didnt not partially started attempted tried finish finished skipped could couldnt want wanted first second".split(" "));
+
+function extractDuration(s){
+  const m = s.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)\b/i);
+  if (m) { const n = parseFloat(m[1]); return { minutes: Math.round(/^h/i.test(m[2]) ? n*60 : n), rest: s.replace(m[0], " ") }; }
+  if (/\b(an hour|1 hour)\b/i.test(s)) return { minutes: 60, rest: s.replace(/\b(an hour|1 hour)\b/i, " ") };
+  if (/\bhalf (an )?hour\b/i.test(s)) return { minutes: 30, rest: s.replace(/\bhalf (an )?hour\b/i, " ") };
+  return { minutes: null, rest: s };
+}
+function extractQuantity(s){
+  const m = s.match(new RegExp(`(\\d+)\\s+(?:[A-Za-z+#.\\-]+\\s+){0,2}?(${UNITS})\\b`, "i"));
+  if (m) return { quantity: parseInt(m[1],10), unit: m[2].toLowerCase() };
+  const bare = s.match(/\b(\d+)\b/);
+  return bare ? { quantity: parseInt(bare[1],10), unit: null } : { quantity: null, unit: null };
+}
+function extractStatus(s){
+  if (/\b(missed|didn'?t|did not|skipped|couldn'?t|could not|not done|failed)\b/i.test(s)) return "incomplete";
+  if (/\b(partial|partially|started|attempted|tried)\b/i.test(s)) return "partial";
+  return "completed";
+}
+function resolveCategory(body, label){
+  if (label) { const hit = CATEGORIES.find(c => c.re.test(label)); return hit ? hit.name : titleCase(label); }
+  const hit = CATEGORIES.find(c => c.re.test(body));
+  return hit ? hit.name : null;
+}
+function identifyTopic(body){
+  const words = body.replace(/\d+(\.\d+)?/g, " ").replace(/[^A-Za-z+#.\- ]/g, " ").split(/\s+/)
+    .map(w => w.replace(/^[.\-]+|[.\-]+$/g, ""))
+    .filter(w => w.length > 1 && !STOP_WORDS.has(w.toLowerCase()) && !UNIT_WORD.test(w) && !/^(hours?|hrs?|h|minutes?|mins?|m)$/i.test(w));
+  if (!words.length) return null;
+  const phrase = words.slice(0, 3).join(" ");
+  const known = CATEGORIES.find(c => c.re.test(phrase));
+  return known ? known.name : titleCase(phrase);
+}
+function parseEntry(raw){
+  const segments = raw.split(/\r?\n|;|,|\band\b|\bthen\b|\+/i).map(s => s.replace(/^\s*[-•*]+\s*/, "").trim()).filter(Boolean);
+  const activities = [], unclear = [];
+  for (const seg of segments) {
+    if (/^today\b[.:]?$/i.test(seg)) continue;
+    const lm = seg.match(/^([A-Za-z][A-Za-z &/+#.\-]{1,30}?)\s*:\s*(.*)$/);
+    const label = lm ? lm[1].trim() : null;
+    const body = lm ? lm[2].trim() : seg;
+    if (!body) continue;
+    const { minutes, rest } = extractDuration(body);
+    const { quantity, unit } = extractQuantity(rest);
+    const category = resolveCategory(body, label) ?? identifyTopic(body);
+    if (minutes === null && quantity === null && !category) { unclear.push(seg); continue; }
+    activities.push({ category: category ?? "Other", name: body.slice(0,160), quantity, unit, duration_minutes: minutes, status: extractStatus(body), is_learning: (category ?? "Other") !== "Exercise" });
+  }
+  return { activities, unclear };
+}
+
+/* ================= Transparent score ================= */
+const RUBRIC_MAX = { volume:30, learning:25, breadth:15, completion:20, balance:10 };
+function scoreDay(acts){
+  if (!acts.length) return { score:0, breakdown:{volume:0,learning:0,breadth:0,completion:0,balance:0}, classification:"Low Productivity" };
+  const countable = acts.filter(a => a.quantity > 0).length;
+  const volume = Math.min(countable/5,1) * RUBRIC_MAX.volume;
+  const learnMin = acts.filter(a => a.is_learning).reduce((s,a) => s + (a.duration_minutes||0), 0);
+  const learning = Math.min(learnMin/180,1) * RUBRIC_MAX.learning;
+  const breadth = Math.min(new Set(acts.map(a => a.category)).size/5,1) * RUBRIC_MAX.breadth;
+  const completion = acts.filter(a => a.status === "completed").length / acts.length * RUBRIC_MAX.completion;
+  const balance = acts.some(a => a.category === "Exercise") ? RUBRIC_MAX.balance : 0;
+  const r = (x) => Math.round(x*10)/10;
+  const score = Math.round(volume + learning + breadth + completion + balance);
+  const classification = score>=80 ? "Highly Productive" : score>=60 ? "Productive" : score>=40 ? "Average" : "Low Productivity";
+  return { score, breakdown:{volume:r(volume), learning:r(learning), breadth:r(breadth), completion:r(completion), balance}, classification };
+}
+const fmtQty = (a) => [a.quantity != null ? `${a.quantity}${a.unit ? " " + a.unit : ""}` : null, a.duration_minutes ? fmtMin(a.duration_minutes) : null].filter(Boolean).join(" · ");
+const describe = (a) => `${a.category}${fmtQty(a) ? ": " + fmtQty(a) : ""}`;
+
+/* Builds the full analysis from a list of activities (used by both engines) */
+function buildAnalysis(entry, others, activities, unclear){
+  const { score, breakdown, classification } = scoreDay(activities);
+  const learningMinutes = activities.filter(a => a.is_learning).reduce((s,a) => s + (a.duration_minutes||0), 0);
+  const cats = new Set(activities.map(a => a.category));
+  const recent = others.filter(o => { const d = dayDiff(o.date, entry.date); return d >= 1 && d <= 7 && o.analysis; });
+  const recentCats = new Set(recent.flatMap(o => o.analysis.activities.map(a => a.category)));
+  recentCats.delete("Other");
+  const prev = others.filter(o => o.date < entry.date && o.analysis)
+    .sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt||"").localeCompare(a.createdAt||""))[0];
+  const done = activities.filter(a => a.status === "completed");
+  const positives = [];
+  const dsaQ = activities.filter(a => a.category === "DSA" && a.quantity != null).reduce((s,a) => s + a.quantity, 0);
+  if (dsaQ >= 3) positives.push(`Solid DSA practice: ${dsaQ} questions logged`);
+  if (learningMinutes >= 120) positives.push(`${fmtMin(learningMinutes)} of learning logged`);
+  if (cats.size >= 3) positives.push(`Worked across ${cats.size} areas`);
+  if (cats.has("Exercise")) positives.push("Included exercise");
+  if (activities.length && done.length === activities.length) positives.push("Every logged activity was marked completed");
+  const weak = [], suggestions = [];
+  const incomplete = activities.filter(a => a.status !== "completed").map(a => `${describe(a)} (${a.status})`);
+  if (!activities.length) {
+    weak.push("No activities were recognized in this entry");
+    suggestions.push("Rewrite the entry so each activity has a topic, and add a count or duration if you can.");
+  } else {
+    if (learningMinutes < 60) weak.push(`Learning time is ${fmtMin(learningMinutes)}, below 1 hour`);
+    if (!cats.has("Exercise")) weak.push("No exercise logged");
+    const missing = [...recentCats].filter(c => !cats.has(c)).slice(0,3);
+    if (missing.length) weak.push(`Not practiced on this day but active in the last 7 days: ${missing.join(", ")}`);
+    if (!cats.has("DSA")) suggestions.push(recentCats.has("DSA") ? "Schedule a DSA block tomorrow to keep the practice going." : "Add a DSA session. None is logged in the last 7 days.");
+    if (learningMinutes < 120) suggestions.push("Aim for at least 2 hours of focused learning.");
+    if (incomplete.length) suggestions.push(`Finish carried-over items first: ${incomplete.slice(0,3).join("; ")}.`);
+    if (!cats.has("Exercise")) suggestions.push("Add 20–30 minutes of exercise.");
+    if (score < 60) suggestions.push("Pick one priority and finish it before starting a new topic.");
+    if (!suggestions.length) suggestions.push("Keep this pattern and consider raising one target by about 10% tomorrow.");
+  }
+  const diffPrev = prev ? score - prev.analysis.score : 0;
+  let comparison = prev
+    ? `Previous record (${prev.date}) scored ${prev.analysis.score}. This entry is ${diffPrev>0 ? `${diffPrev} points higher` : diffPrev<0 ? `${-diffPrev} points lower` : "level"}.`
+    : "No earlier records yet, so there is nothing to compare against.";
+  if (recent.length) comparison += ` Average of the ${recent.length} record(s) in the last 7 days: ${Math.round(avg(recent.map(o => o.analysis.score)))}.`;
+  return { score, classification, breakdown, activities, learningMinutes,
+    accomplishments: done.map(describe), positives, weak, incomplete, suggestions, comparison, unclear,
+    engine: "Rule-based", aiNote: "", analyzedAt: new Date().toISOString() };
+}
+function analyzeRule(entry, others){
+  const { activities, unclear } = parseEntry(entry.raw);
+  return buildAnalysis(entry, others, activities, unclear);
+}
+
+/* ================= AI reader (Claude), with rule-based fallback ================= */
+const AI_PROMPT = `You analyze one day of rough notes from a student's productivity journal. Reply with ONLY one JSON object, no markdown, in English. Shape: {"activities":[{"category":"short topic name","name":"what was done","quantity":number or null,"unit":"questions, commands, pages, etc, or null","duration_minutes":number or null,"status":"completed" or "partial" or "incomplete","is_learning":true or false}],"coach_note":"one or two sentences in English about this exact day, using its real numbers, with one concrete tip"}. Rules: include only activities the notes explicitly mention. Never invent quantities or durations; use null when not stated. Convert hours to minutes. Use status incomplete for missed, didn't or skipped; partial for started or attempted; otherwise completed. is_learning is false only for exercise, meals and rest. Do not praise anything the notes do not support.`;
+let sampleFn;
+async function getSample(){
+  if (sampleFn !== undefined) return sampleFn;
+  try { sampleFn = window.claude && window.claude.use ? await window.claude.use("sample") : null; }
+  catch { sampleFn = null; }
+  return sampleFn;
+}
+function extractJson(t){ const s = t.indexOf("{"), e = t.lastIndexOf("}"); if (s < 0 || e < s) throw new Error("no json"); return t.slice(s, e+1); }
+function normAct(x){
+  if (!x || typeof x.name !== "string" || typeof x.category !== "string") return null;
+  const hit = CATEGORIES.find(c => c.re.test(x.category));
+  const category = hit ? hit.name : (x.category.trim().slice(0,60) || "Other");
+  const status = ["completed","partial","incomplete"].includes(x.status) ? x.status : "completed";
+  return {
+    category, name: x.name.slice(0,160),
+    quantity: typeof x.quantity === "number" && x.quantity >= 0 ? x.quantity : null,
+    unit: typeof x.unit === "string" ? x.unit.slice(0,30) : null,
+    duration_minutes: typeof x.duration_minutes === "number" && x.duration_minutes >= 0 ? Math.round(x.duration_minutes) : null,
+    status, is_learning: x.is_learning !== false && category !== "Exercise",
+  };
+}
+async function smartAnalyze(entry, others){
+  const base = analyzeRule(entry, others);
+  let sf = null;
+  try { sf = await getSample(); } catch { sf = null; }
+  if (!sf) return base;
+  try {
+    const res = await sf(`${AI_PROMPT}\n\nNotes:\n${entry.raw}`, { cache: false, modelTier: "default" });
+    const j = JSON.parse(extractJson(res.text));
+    const acts = (Array.isArray(j.activities) ? j.activities : []).map(normAct).filter(Boolean);
+    if (!acts.length) return base;
+    const ai = buildAnalysis(entry, others, acts, []);
+    ai.engine = "AI";
+    ai.aiNote = typeof j.coach_note === "string" ? j.coach_note.slice(0, 400) : "";
+    return ai;
+  } catch { return base; }
+}
+
+/* ================= Past records (no dates typed in the notes) ================= */
+function splitPastBlocks(text){
+  return text.split(/\r?\n[ \t]*-{3,}[ \t]*\r?\n/).map(s => s.trim()).filter(s => s.length >= 3);
+}
+async function importPastRecords(){
+  const start = $("#jDate").value, blocks = splitPastBlocks($("#pText").value);
+  if (!start) return toast("Set the date picker to the first past day.");
+  if (!blocks.length) return toast("Write at least one past day.");
+  const btn = $("#pGo"); btn.disabled = true;
+  const now = new Date().toISOString(), created = [];
+  try {
+    for (let i = 0; i < blocks.length; i++) {
+      btn.textContent = `Analyzing ${i+1} of ${blocks.length}…`;
+      const id = uid(), date = addDays(start, i), raw = blocks[i];
+      const analysis = await smartAnalyze({ id, date, raw }, db.entries);
+      const rec = { id, date, raw, createdAt: now, updatedAt: now, analysis, imported: true };
+      db.entries.push(rec); created.push(rec); persist();
+    }
+  } catch { toast("Import stopped. Days saved so far are kept."); }
+  finally { btn.disabled = false; btn.textContent = "📥 Import past records"; }
+  if (created.length) {
+    importBatch = created.slice().sort((a,b) => a.date.localeCompare(b.date)).map(r => r.id);
+    lastId = importBatch[importBatch.length - 1];
+    toast(`Imported ${created.length} day(s)`);
+    show("summary");
+  }
+}
+let importBatch = [];
+
+/* ================= Aggregates from saved records ================= */
+const allActivities = () => db.entries.flatMap(e => e.analysis ? e.analysis.activities.map(a => ({...a, date: e.date})) : []);
+function byDate(){
+  const m = new Map();
+  for (const e of db.entries) {
+    if (!e.analysis) continue;
+    if (!m.has(e.date)) m.set(e.date, { scores: [], learning: 0, acts: [] });
+    const d = m.get(e.date);
+    d.scores.push(e.analysis.score); d.learning += e.analysis.learningMinutes; d.acts.push(...e.analysis.activities);
+  }
+  return m;
+}
+function longestStreak(keys){
+  const s = [...keys].sort(); let best = 0, run = 0;
+  s.forEach((k,i) => { run = i && dayDiff(s[i-1], k) === 1 ? run + 1 : 1; best = Math.max(best, run); });
+  return best;
+}
+function metrics(){
+  const days = byDate(), keys = [...days.keys()], all = [...days.values()];
+  const dayScores = keys.map(k => avg(days.get(k).scores));
+  const learning = all.reduce((s,d) => s + d.learning, 0);
+  const acts = all.flatMap(d => d.acts);
+  let streak = 0, cur = days.has(today()) ? today() : addDays(today(), -1);
+  while (days.has(cur)) { streak++; cur = addDays(cur, -1); }
+  return {
+    totalDays: keys.length,
+    productiveDays: dayScores.filter(s => s >= 60).length,
+    avgScore: keys.length ? Math.round(avg(dayScores)) : null,
+    learningHours: +(learning/60).toFixed(1),
+    completedActivities: acts.filter(a => a.status === "completed").length,
+    streak, longestStreak: longestStreak(keys),
+    dsaQuestions: acts.filter(a => a.category === "DSA" && a.quantity).reduce((s,a) => s + a.quantity, 0),
+    exerciseDays: keys.filter(k => days.get(k).acts.some(a => a.category === "Exercise")).length,
+  };
+}
+function activeDaysLast(n){
+  const days = byDate(); let c = 0;
+  for (let i = 0; i < n; i++) if (days.has(addDays(today(), -i))) c++;
+  return c;
+}
+function countsIn(from, to){
+  const out = {};
+  for (const a of allActivities()) {
+    if (a.date < from || a.date > to) continue;
+    out[a.category] ??= { count: 0, minutes: 0 };
+    out[a.category].count++; out[a.category].minutes += a.duration_minutes || 0;
+  }
+  return out;
+}
+function weekdayStats(){
+  const names = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], buckets = names.map(() => []);
+  for (const [d,v] of byDate()) buckets[fromISO(d).getDay()].push(avg(v.scores));
+  return names.map((n,i) => ({ name:n, avg: buckets[i].length ? Math.round(avg(buckets[i])) : null, n: buckets[i].length }));
+}
+
+/* ================= Placement areas, needs improvement, badges, guidance ================= */
+const PLACEMENT_AREAS = [
+  { name:"DSA & problem solving", cats:["DSA"], target:15, tip:"Solve 2–3 problems a day and group them by pattern: two pointers, sliding window, trees, graphs, DP." },
+  { name:"Projects & Git", cats:["Projects","Git & GitHub","Web Development","React","Backend"], target:10, tip:"Ship one small feature a week and document it on GitHub with a clear README." },
+  { name:"Programming languages", cats:["Python","Java","C/C++","SQL"], target:10, tip:"Pick one main language and practice its core daily. Write SQL queries 2–3 times a week." },
+  { name:"CS fundamentals", cats:["Operating Systems","DBMS"], target:6, tip:"Revise OS (scheduling, deadlocks, memory) and DBMS (normalization, transactions, indexing) with short notes." },
+  { name:"Linux & tools", cats:["Linux"], target:8, tip:"Do a short daily drill of shell commands, file permissions, and process management." },
+  { name:"Aptitude", cats:["Aptitude"], target:8, tip:"Do two timed aptitude sets a week and review every wrong answer." },
+  { name:"Communication", cats:["Communication","English Speaking"], target:8, tip:"Speak aloud for 20–30 minutes on alternate days and record yourself to review." },
+  { name:"Interview preparation", cats:["Interview Prep"], target:5, tip:"Do one mock interview a week and write down one thing to improve." },
+];
+function areaCoverage(){
+  const t = today(), from = addDays(t,-29);
+  const acts = allActivities().filter(a => a.date >= from && a.date <= t);
+  return PLACEMENT_AREAS.map(ar => {
+    const days = new Set(acts.filter(a => ar.cats.includes(a.category)).map(a => a.date)).size;
+    return { ...ar, days, score: Math.round(Math.min(days/ar.target,1)*100) };
+  });
+}
+function needsImprovement(){
+  const items = [];
+  for (const ar of areaCoverage()) {
+    if (ar.score < 60) items.push({ area: ar.name, severity: ar.score < 30 ? "high" : "medium", tip: ar.tip,
+      reason: `Practiced on ${ar.days} of the target ${ar.target} days in the last 30 days (${ar.score}%)` });
+  }
+  const cur = countsIn(addDays(today(),-13), today()), prev = countsIn(addDays(today(),-27), addDays(today(),-14));
+  for (const c of Object.keys(prev)) {
+    const p = prev[c].count, n = cur[c]?.count || 0;
+    if (c !== "Other" && p >= 2 && n < p/2 && !items.some(i => i.area === c)) items.push({ area: c, severity: "medium",
+      tip: "Schedule a short session this week to bring it back.", reason: `Activity dropped from ${p} to ${n} over the last 14 days` });
+  }
+  const freq = {};
+  db.entries.filter(e => e.analysis && e.date >= addDays(today(),-29)).forEach(e => e.analysis.weak.forEach(w => freq[w] = (freq[w]||0)+1));
+  for (const [w,n] of Object.entries(freq)) if (n >= 3) items.push({ area: "Recurring issue", severity: "medium",
+    tip: "Address this in tomorrow's plan.", reason: `"${w}" came up in ${n} entries` });
+  const order = { high:0, medium:1 };
+  return items.sort((a,b) => order[a.severity] - order[b.severity]);
+}
+function consistencyTier(n){
+  if (n >= 25) return { name:"Gold", icon:"🥇", cls:"g4", next:null };
+  if (n >= 15) return { name:"Silver", icon:"🥈", cls:"g3", next:25 };
+  if (n >= 7)  return { name:"Bronze", icon:"🥉", cls:"g2", next:15 };
+  return { name:"Not yet", icon:"⭕", cls:"g6", next:7 };
+}
+function badgeList(m){
+  return [
+    { icon:"🌱", name:"First Step", desc:"Log your first day", value:m.totalDays, need:1 },
+    { icon:"🔥", name:"3-Day Streak", desc:"Log 3 days in a row", value:m.longestStreak, need:3 },
+    { icon:"⚡", name:"7-Day Streak", desc:"Log 7 days in a row", value:m.longestStreak, need:7 },
+    { icon:"💎", name:"14-Day Streak", desc:"Log 14 days in a row", value:m.longestStreak, need:14 },
+    { icon:"👑", name:"30-Day Streak", desc:"Log 30 days in a row", value:m.longestStreak, need:30 },
+    { icon:"🧩", name:"DSA Grinder", desc:"Log 20 DSA questions", value:m.dsaQuestions, need:20 },
+    { icon:"📚", name:"Learner", desc:"Log 10 hours of learning", value:m.learningHours, need:10 },
+    { icon:"💪", name:"Balanced", desc:"Log exercise on 10 days", value:m.exerciseDays, need:10 },
+  ];
+}
+function buildGuidance(){
+  const days = byDate(), total = db.entries.filter(e => e.analysis).length;
+  if (!total) return [{ icon:"🌱", title:"Start logging", text:"Log your first day in the Journal, or add past records. Guidance is built from your saved records, so it gets more accurate as you add data." }];
+  const m = metrics(), out = [];
+  if (days.has(today())) out.push({ icon:"🔥", title:"Streak", text:`You are on a ${m.streak}-day streak. Keep it going tomorrow.` });
+  else out.push({ icon:"⏰", title:"Log today", text: m.streak > 0 ? `Your ${m.streak}-day streak is at risk. Log today to keep it going.` : "No entry for today yet. A short log keeps your consistency going." });
+  for (const n of needsImprovement().slice(0,3)) out.push({ icon:"🛠️", title:`Improve: ${n.area}`, text:`${n.reason}. ${n.tip}` });
+  const last7 = Array.from({length:7}, (_,i) => addDays(today(), -i));
+  const learn7 = last7.reduce((s,d) => s + (days.get(d)?.learning || 0), 0) / 60;
+  out.push({ icon:"📚", title:"Learning time", text: learn7 < 5 ? `You logged ${+learn7.toFixed(1)} hours of learning in the last 7 days. Aim for at least 5.` : `Strong week: ${+learn7.toFixed(1)} hours of learning in the last 7 days.` });
+  const ex14 = Array.from({length:14}, (_,i) => addDays(today(), -i)).filter(d => days.get(d)?.acts.some(a => a.category === "Exercise")).length;
+  if (ex14 < 4) out.push({ icon:"💪", title:"Exercise", text:`Exercise was logged on ${ex14} of the last 14 days. Try for at least 4.` });
+  const wd = weekdayStats().filter(x => x.avg != null);
+  if (wd.length >= 3) {
+    const best = [...wd].sort((a,b) => b.avg - a.avg)[0], worst = [...wd].sort((a,b) => a.avg - b.avg)[0];
+    if (best.name !== worst.name) out.push({ icon:"🗓️", title:"Your rhythm", text:`${best.name} is your most productive day (average ${best.avg}). ${worst.name} is the weakest (average ${worst.avg}). Put hard topics on ${best.name}.` });
+  }
+  const inc = allActivities().filter(a => a.status !== "completed").length;
+  if (inc >= 3) out.push({ icon:"⏳", title:"Finish what you start", text:`${inc} activities were left partial or incomplete. Close these before starting new topics.` });
+  const sorted = Object.keys(days).sort();
+  out.push({ icon:"📌", title:"Based on your data", text:`Built from ${total} saved records, from ${sorted[0]} to ${sorted[sorted.length-1]}.` });
+  return out;
+}
+
+/* ================= Charts ================= */
+const CHART_DEFS = `<defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><linearGradient id="gBar2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs>`;
+function barChart(items, max, grad="gBar"){
+  const W = Math.max(items.length*26, 260), H = 180, top = 10, base = 150;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="bar chart">${CHART_DEFS}<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--border)" stroke-width="1.5"/>`;
+  items.forEach((it, i) => {
+    const x = i*26 + 5;
+    if (it.value != null && it.value > 0) {
+      const h = Math.max(3, (it.value/max)*(base-top));
+      s += `<rect x="${x}" y="${base-h}" width="16" height="${h}" rx="5" fill="url(#${grad})"><title>${esc(it.title)}: ${it.value}</title></rect>`;
+    } else s += `<rect x="${x}" y="${base-2}" width="16" height="2" rx="1" fill="var(--border)"/>`;
+    s += `<text x="${x+8}" y="${H-8}" text-anchor="middle" font-size="9" font-weight="600" fill="var(--muted)">${esc(it.label)}</text>`;
+  });
+  return s + "</svg>";
+}
+const HBAR_COLORS = ["#7c3aed","#db2777","#0891b2","#f59e0b","#10b981","#ef4444","#6366f1","#14b8a6","#f97316","#8b5cf6"];
+function meterRows(bd){
+  const colors = {volume:"#7c3aed",learning:"#db2777",breadth:"#0891b2",completion:"#10b981",balance:"#f59e0b"};
+  return Object.keys(RUBRIC_MAX).map(k => `<div class="meter"><span>${k[0].toUpperCase()+k.slice(1)}</span><div class="track"><div class="fill" style="width:${(bd[k]/RUBRIC_MAX[k]*100).toFixed(0)}%;background:${colors[k]}"></div></div><span>${bd[k]}/${RUBRIC_MAX[k]}</span></div>`).join("");
+}
+const listBlock = (title, items, tone="") => items.length ? `<div class="block ${tone}"><h3>${title}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>` : "";
+const pillClass = (c) => c==="Highly Productive"?"hp":c==="Productive"?"p":c==="Average"?"a":"l";
+const pill = (a) => `<span class="pill ${pillClass(a.classification)}">${a.score} · ${esc(a.classification)}</span>`;
+function headline(a){
+  if (!a.activities.length) return "No activities were recognized. Add topics with numbers or times so the day can be scored.";
+  const topics = new Set(a.activities.map(x => x.category)).size;
+  const done = a.activities.filter(x => x.status === "completed").length;
+  let s = `${a.classification}: ${a.score}/100 across ${topics} topic(s), ${done} of ${a.activities.length} completed, ${fmtMin(a.learningMinutes)} of learning.`;
+  const gap = a.weak[0] || a.suggestions[0];
+  if (gap) s += ` Main gap: ${gap}`;
+  return s;
+}
+function renderAnalysis(a){
+  if (!a) return "";
+  const rows = a.activities.map(x => `<tr><td><b>${esc(x.category)}</b></td><td>${x.quantity != null ? `<b>${x.quantity}</b> ${esc(x.unit || "")}` : "—"}</td><td>${x.duration_minutes ? `<b>${fmtMin(x.duration_minutes)}</b>` : "—"}</td><td>${x.is_learning ? "✅" : "—"}</td></tr>`).join("");
+  return `
+  <div class="block ${a.score >= 60 ? "green" : "amber"}" style="margin:0 0 14px"><h3>📌 Summary · <span class="pill ai">${esc(a.engine)} analysis</span></h3>
+    <p style="margin:0">${esc(headline(a))}</p>${a.aiNote ? `<p style="margin:8px 0 0"><b>Coach:</b> ${esc(a.aiNote)}</p>` : ""}</div>
+  <div class="score-row"><div class="score">${a.score}<small>/ 100</small></div><div>${pill(a)}<p class="muted small" style="margin:8px 0 0">Learning ${fmtMin(a.learningMinutes)} · ${a.activities.length} activities recognized</p></div></div>
+  <div class="block"><h3>Score breakdown (points earned / maximum)</h3>${meterRows(a.breakdown)}</div>
+  ${a.activities.length ? `<div class="block blue"><h3>Activities detected</h3><table><tr><th>Topic</th><th>Count</th><th>Time</th><th>Learning</th></tr>${rows}</table></div>` : ""}
+  ${listBlock("🏆 What I accomplished", a.accomplishments)}
+  ${listBlock("💚 Positive achievements", a.positives, "green")}
+  ${listBlock("⚠️ Weak areas", a.weak, "red")}
+  ${listBlock("⏳ Incomplete or partial", a.incomplete, "amber")}
+  ${listBlock("🌅 Suggestions for tomorrow", a.suggestions, "blue")}
+  <div class="block"><h3>🔁 Comparison with previous days</h3><p style="margin:0">${esc(a.comparison)}</p></div>
+  ${listBlock("❓ Could not interpret these lines", a.unclear, "amber")}
+  <p class="muted small" style="margin-top:14px">Score rubric: volume 30 (5+ countable items) + learning 25 (3 h cap) + breadth 15 (5 topics) + completion 20 + balance 10 (exercise). Only what you wrote is counted.</p>`;
+}
+function latestEntry(){
+  return [...db.entries].sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt||"").localeCompare(a.createdAt||""))[0];
+}
+
+/* ================= Login, accounts and placement preparation index ================= */
+const SESSION_KEY = 'pt-session', USERS_KEY = 'pt-users', BASE_KEY = 'pt-tracker-v1';
+const BRANCHES = ['Computer Science','Information Technology','Electronics & Communication','Mechanical','Other engineering'];
+let loggedIn = false;
+const usersAll = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch { return {}; } };
+const accountKey = (name) => BASE_KEY + ':' + name;
+const hexOf = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+async function hashPw(pw, saltHex){
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(saltHex), iterations: 100000, hash: 'SHA-256' }, k, 256);
+  return hexOf(bits);
+}
+async function signUp(name, pw, branch, year){
+  const users = usersAll();
+  if (users[name]) throw new Error('That username is already taken.');
+  const salt = hexOf(crypto.getRandomValues(new Uint8Array(16)));
+  users[name] = { salt, hash: await hashPw(pw, salt), branch, year, created: new Date().toISOString() };
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  // The first account adopts records saved before accounts existed.
+  if (Object.keys(users).length === 1 && localStorage.getItem(BASE_KEY) && !localStorage.getItem(accountKey(name))) localStorage.setItem(accountKey(name), localStorage.getItem(BASE_KEY));
+}
+async function signIn(name, pw){
+  const u = usersAll()[name];
+  if (!u || (await hashPw(pw, u.salt)) !== u.hash) throw new Error('Wrong username or password.');
+  return u;
+}
+function loadAccountDb(name){
+  try { const s = JSON.parse(localStorage.getItem(accountKey(name)) || 'null'); return s ? Object.assign(DEFAULT_DB(), s) : DEFAULT_DB(); }
+  catch { return DEFAULT_DB(); }
+}
+function enterApp(name){
+  const u = usersAll()[name];
+  KEY = accountKey(name); db = loadAccountDb(name);
+  db.settings.branch = db.settings.branch || u.branch;
+  db.settings.year = db.settings.year || u.year;
+  loggedIn = true; localStorage.setItem(SESSION_KEY, name);
+  $('#who').textContent = 'Signed in as ' + name;
+  $('#auth').classList.add('hidden');
+  editingId = null; lastId = null; importBatch = [];
+  show('journal'); checkReminder();
+}
+function logout(){
+  localStorage.removeItem(SESSION_KEY);
+  loggedIn = false; KEY = BASE_KEY; db = DEFAULT_DB();
+  editingId = null; lastId = null; importBatch = [];
+  $('#who').textContent = '';
+  showAuth('signin');
+}
+function startApp(){
+  KEY = BASE_KEY;
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); db = s ? Object.assign(DEFAULT_DB(), s) : DEFAULT_DB(); }
+  catch { db = DEFAULT_DB(); }
+  loggedIn = true;
+  show('journal');
+  checkReminder();
+}
+function showAuth(mode, msg){
+  const el = $('#auth'), signup = mode === 'signup';
+  el.classList.remove('hidden');
+  el.innerHTML = `<div class='card accent auth-card'>
+    <div class='brand' style='color:var(--text)'>🚀 <b>Growth Tracker</b></div>
+    <p class='muted small'>Sign in to see your own records, branch pathway and placement preparation index.</p>
+    <div class='row' style='margin:12px 0'>
+      <button type='button' data-mode='signin' class='${signup ? 'ghost' : ''}'>Sign in</button>
+      <button type='button' data-mode='signup' class='${signup ? '' : 'ghost'}'>Create account</button>
+    </div>
+    <form id='authForm'>
+      <label class='field'>${signup ? 'Gmail address' : 'Username or Gmail address'}<input type='text' id='aUser' autocomplete='username' maxlength='40' placeholder='yourname@gmail.com'></label>
+      <label class='field' style='margin-top:10px'>Password (min 6 characters)<input type='password' id='aPass' autocomplete='${signup ? 'new-password' : 'current-password'}'></label>
+      ${signup ? `<label class='field' style='margin-top:10px'>Branch<select id='aBranch'>${BRANCHES.map(b => `<option>${esc(b)}</option>`).join('')}</select></label>
+      <label class='field' style='margin-top:10px'>Current year<select id='aYear'>${[1,2,3,4].map(y => `<option value='${y}'>Year ${y}</option>`).join('')}</select></label>` : ''}
+      <p id='aErr' class='error small'>${esc(msg || '')}</p>
+      <button type='submit' style='width:100%'>${signup ? 'Create account' : 'Sign in'}</button>
+    </form>
+    <p class='muted small'>Accounts are kept in this browser, and passwords are stored only as salted PBKDF2 hashes. Login across devices needs a server-based version.</p>
+  </div>`;
+  el.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => showAuth(b.dataset.mode));
+  $('#authForm').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const raw = $('#aUser').value.trim().toLowerCase(), pw = $('#aPass').value, err = $('#aErr');
+    const name = raw.replace(/@gmail\.com$/, '');
+    if (signup && !/^[a-z0-9.]{6,30}@gmail\.com$/.test(raw)) { err.textContent = 'Enter a valid Gmail address, like yourname@gmail.com (6 to 30 letters, digits or dots before @gmail.com).'; return; }
+    if (!signup && !name) { err.textContent = 'Enter your username or Gmail address.'; return; }
+    if (pw.length < 6) { err.textContent = 'Password must be at least 6 characters.'; return; }
+    try {
+      if (signup) await signUp(name, pw, $('#aBranch').value, +$('#aYear').value);
+      await signIn(name, pw);
+      enterApp(name);
+    } catch (e) { err.textContent = e.message || 'Something went wrong. Please try again.'; }
+  };
+}
+
+/* Placement preparation index, weighted by branch (the weights are a judgment, not a statistic) */
+const BRANCH_WEIGHTS = {
+  'Computer Science': { 'DSA & problem solving': .30, 'Projects & Git': .20, 'Programming languages': .15, 'CS fundamentals': .15, 'Linux & tools': 0, 'Aptitude': .08, 'Communication': .04, 'Interview preparation': .08 },
+  'Information Technology': { 'DSA & problem solving': .15, 'Projects & Git': .20, 'Programming languages': .10, 'CS fundamentals': .15, 'Linux & tools': .20, 'Aptitude': .08, 'Communication': .04, 'Interview preparation': .08 },
+  'Electronics & Communication': { 'DSA & problem solving': .08, 'Projects & Git': .20, 'Programming languages': .20, 'CS fundamentals': .20, 'Linux & tools': 0, 'Aptitude': .17, 'Communication': .07, 'Interview preparation': .08 },
+  'Mechanical': { 'DSA & problem solving': .03, 'Projects & Git': .25, 'Programming languages': .10, 'CS fundamentals': .05, 'Linux & tools': 0, 'Aptitude': .25, 'Communication': .17, 'Interview preparation': .15 },
+  'Other engineering': { 'DSA & problem solving': .10, 'Projects & Git': .20, 'Programming languages': .10, 'CS fundamentals': .10, 'Linux & tools': 0, 'Aptitude': .20, 'Communication': .15, 'Interview preparation': .15 }
+};
+function placementChanceHTML(){
+  const branch = BRANCH_WEIGHTS[db.settings.branch] ? db.settings.branch : 'Computer Science';
+  const w = BRANCH_WEIGHTS[branch], rows = areaCoverage();
+  const idx = Math.round(rows.reduce((sum, r) => sum + (w[r.name] || 0) * r.score, 0));
+  const band = idx >= 75 ? 'Strong' : idx >= 50 ? 'Good' : idx >= 25 ? 'Developing' : 'Early stage';
+  const cls = idx >= 75 ? 'g5' : idx >= 50 ? 'g3' : idx >= 25 ? 'g4' : 'g2';
+  const hasData = db.entries.some(e => e.analysis);
+  const focus = rows.filter(r => (w[r.name] || 0) >= 0.15 && r.score < 70)
+    .sort((a, b) => (w[b.name] - w[a.name]) || (a.score - b.score)).slice(0, 3)
+    .map(r => `${r.name}: ${r.score}% coverage`);
+  return `<div class='card accent'><h2>🎓 Placement preparation index · ${esc(branch)}</h2>
+    ${hasData ? `<div class='grid' style='grid-template-columns:repeat(auto-fit,minmax(200px,1fr))'>
+      <div class='card metric ${cls}' style='margin:0'><div class='label'>Preparation index</div><div class='value'>${idx} / 100</div></div>
+      <div class='card metric g6' style='margin:0'><div class='label'>Band</div><div class='value' style='font-size:22px'>${band}</div></div></div>
+      <div class='block blue'><h3>How it is calculated</h3><p style='margin:0'>Each area's coverage over the last 30 days is weighted by how much it matters for ${esc(branch)} placements. The weights are a judgment, not a statistic, so this is a preparation index, not a probability of getting placed.</p></div>
+      ${listBlock('🔑 Highest-weight areas to improve', focus, 'amber')}`
+      : `<p class='muted'>Add a few journal days to see your preparation index for ${esc(branch)}.</p>`}
+    <p class='muted small'>No placement outcome data is used. This index measures preparation, not hiring results.</p></div>`;
+}
+
+/* ================= Views & navigation ================= */
+const VIEWS = { journal:["✍️","Journal"], summary:["📋","Summary"], placement:["🎯","Placement"], dashboard:["📊","Dashboard"], insights:["🧠","Insights & Reports"], career:["🧭","Career Path"], assistant:["💬","AI Assistant"], guidance:["💡","Guidance & App Guide"], settings:["⚙️","Settings"] };
+let view = "journal", editingId = null, lastId = null;
+const RENDER = {};
+function show(v){
+  view = v;
+  document.querySelectorAll(".view").forEach(el => el.classList.toggle("hidden", el.id !== "view-"+v));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+  RENDER[v](); window.scrollTo(0,0);
+}
+
+/* Journal */
+RENDER.journal = function(){
+  const el = $('#view-journal');
+  const e = editingId ? db.entries.find(x => x.id === editingId) : null;
+  el.innerHTML = `
+    <header class="page-head"><h1>Daily journal</h1><p class="muted">Write what you did. Your analysis appears in the Summary tab.</p></header>
+    <div class="card accent">
+      <div class="row">
+        <label class="field"><span>📅 Date</span><input type="date" id="jDate" value="${e ? e.date : today()}"></label>
+        ${e ? `<span class="pill neutral">✏️ Editing an earlier entry</span>` : ''}
+      </div>
+      <textarea id="jText" rows="8" placeholder="Write what you did today, in rough notes. Mark unfinished work with 'missed' or 'didn't'.">${esc(e ? e.raw : '')}</textarea>
+      <div class="row between">
+        <small class="muted">Ctrl+Enter (Cmd+Enter on Mac) also saves. For a past day, change the date first.</small>
+        <div class="row">${e ? `<button class="ghost" id="jCancel">Cancel edit</button>` : ''}<button id="jSubmit">✨ Analyze &amp; save</button></div>
+      </div>
+      <p id="jError" class="error hidden"></p>
+    </div>
+    <div class="card">
+      <h2>🗓️ Past records</h2>
+      <p class="muted small" style="margin-top:-4px">No dates needed in your notes. Paste several past days and put a line with three dashes (---) between days. The date picker at the top sets the first day, and each following block is saved as the next day.</p>
+      <textarea id="pText" rows="8" placeholder="Write the first past day, then a line with ---, then the next day."></textarea>
+      <div class="row between"><small class="muted" id="pPreview">Separate days with a line of three dashes. No dates needed.</small><button id="pGo">📥 Import past records</button></div>
+    </div>`;
+  $('#jSubmit').onclick = submitEntry;
+  $('#jText').onkeydown = (ev) => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') submitEntry(); };
+  $('#pGo').onclick = importPastRecords;
+  $('#pText').oninput = (ev) => { const n = splitPastBlocks(ev.target.value).length; $('#pPreview').textContent = n ? `${n} day(s) ready, starting from the date above` : 'Separate days with a line of three dashes. No dates needed.'; };
+  if (e) $('#jCancel').onclick = () => { editingId = null; RENDER.journal(); };
+};
+RENDER.summary = function(){
+  const el = $('#view-summary');
+  const header = `<header class="page-head"><h1>Summary</h1><p class="muted">Analysis of your entries. Pick a day to read its summary, score, and activity table.</p></header>`;
+  if (!db.entries.some(x => x.analysis)) { el.innerHTML = header + `<div class="card empty"><div class="big">📋</div><h2>No analysis yet</h2><p class="muted">Save an entry in the Journal, and its analysis will appear here.</p></div>`; return; }
+  const list = [...db.entries].sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt||'').localeCompare(a.createdAt||''));
+  const shown = (lastId && db.entries.find(x => x.id === lastId)) || list[0];
+  el.innerHTML = header + `
+    <div class="card"><h2>🗂️ Your days</h2>
+      ${list.map(r => `<div class="imp-row"><span><b>${r.date}</b> ${r.analysis ? pill(r.analysis) : `<span class='pill neutral'>Not analyzed</span>`} ${r.imported ? `<span class='pill neutral'>Past record</span>` : ''}</span><button class='${shown && r.id === shown.id ? '' : 'ghost'} sm' data-view-id='${r.id}'>${shown && r.id === shown.id ? 'Showing' : 'View'}</button></div>`).join('')}
+    </div>
+    ${shown && shown.analysis ? `<div class='card'><div class='row between' style='margin-bottom:12px'><h2 style='margin:0'>📋 Analysis · ${shown.date}</h2>${pill(shown.analysis)}</div>${renderAnalysis(shown.analysis)}</div>` : ''}`;
+};
+RENDER.journalOld = function(){
+  const el = $("#view-journal");
+  const e = editingId ? db.entries.find(x => x.id === editingId) : null;
+  const shown = e || (lastId && db.entries.find(x => x.id === lastId)) || latestEntry();
+  const batch = importBatch.map(id => db.entries.find(x => x.id === id)).filter(Boolean);
+  el.innerHTML = `
+    <header class="page-head"><h1>Daily journal</h1><p class="muted">Write your day in rough notes. The app finds the topics, counts and times, and scores the day. For a past day, change the date picker first.</p></header>
+    <div class="card accent">
+      <div class="row">
+        <label class="field"><span>📅 Date</span><input type="date" id="jDate" value="${e ? e.date : today()}"></label>
+        ${e ? `<span class="pill neutral">✏️ Editing an earlier entry</span>` : ""}
+      </div>
+      <textarea id="jText" rows="8" placeholder="Write what you did today, in rough notes. Mark unfinished work with 'missed' or 'didn't'.">${esc(e ? e.raw : "")}</textarea>
+      <div class="row between">
+        <small class="muted">Ctrl+Enter (Cmd+Enter on Mac) also saves.</small>
+        <div class="row">${e ? `<button class="ghost" id="jCancel">Cancel edit</button>` : ""}<button id="jSubmit">✨ Analyze &amp; save</button></div>
+      </div>
+      <p id="jError" class="error hidden"></p>
+    </div>
+    <div id="jResult">${shown ? `<div class="card"><div class="row between" style="margin-bottom:12px"><h2 style="margin:0">📋 Analysis · ${shown.date}</h2>${pill(shown.analysis)}</div>${renderAnalysis(shown.analysis)}</div>` : ""}</div>
+    <div class="card">
+      <h2>🗓️ Past records</h2>
+      <p class="muted small" style="margin-top:-4px">No dates needed in your notes. Paste several past days in one go and put a line with three dashes (---) between days. The date picker at the top sets the first day, and each following block is saved as the next day.</p>
+      <textarea id="pText" rows="8" placeholder="Write the first past day, then a line with ---, then the next day."></textarea>
+      <div class="row between"><small class="muted" id="pPreview">Separate days with a line of three dashes. No dates needed.</small><button id="pGo">📥 Import past records</button></div>
+      ${batch.length ? `<div style="margin-top:14px"><b>Imported ${batch.length} day(s)</b>${batch.map(r => `<div class="imp-row"><span><b>${r.date}</b> ${pill(r.analysis)}</span><button class="ghost sm" data-view-id="${r.id}">View analysis</button></div>`).join("")}</div>` : ""}
+    </div>`;
+  $("#jSubmit").onclick = submitEntry;
+  $("#jText").onkeydown = (ev) => { if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") submitEntry(); };
+  $("#pGo").onclick = importPastRecords;
+  $("#pText").oninput = (ev) => { const n = splitPastBlocks(ev.target.value).length; $("#pPreview").textContent = n ? `${n} day(s) ready, starting from the date above` : "Separate days with a line of three dashes. No dates needed."; };
+  if (e) $("#jCancel").onclick = () => { editingId = null; RENDER.journal(); };
+};
+async function submitEntry(){
+  const btn = $("#jSubmit"), err = $("#jError");
+  const date = $("#jDate").value, raw = $("#jText").value.trim();
+  const fail = (m) => { err.textContent = m; err.classList.remove("hidden"); btn.disabled = false; btn.textContent = "✨ Analyze & save"; };
+  err.classList.add("hidden");
+  if (!date) return fail("Please choose a date.");
+  if (raw.length < 3) return fail("Please write a short line about your day.");
+  if (raw.length > 10000) return fail("This entry is too long (max 10,000 characters).");
+  btn.disabled = true; btn.textContent = "Analyzing…";
+  try {
+    const id = editingId || uid(), now = new Date().toISOString();
+    const analysis = await smartAnalyze({ id, date, raw }, db.entries.filter(x => x.id !== id));
+    const existing = db.entries.find(x => x.id === id);
+    if (existing) Object.assign(existing, { date, raw, updatedAt: now, analysis });
+    else db.entries.push({ id, date, raw, createdAt: now, updatedAt: now, analysis });
+    lastId = id; editingId = null; persist();
+    toast(analysis.activities.length ? `🎉 Saved · ${analysis.engine} analysis` : "Saved. No activities were recognized.");
+    show("summary");
+  } catch (ex) { fail("Analysis failed: " + ex.message); }
+}
+
+/* Guidance (how to write, with examples) */
+RENDER.guidanceOnly = function(){
+  $("#view-guidance").innerHTML = `
+    <header class="page-head"><h1>Guidance</h1><p class="muted">How to write your day, with examples. Use these as a template for your journal entries.</p></header>
+    <div class="card accent"><h2>💡 Four ways to write</h2>
+      <div class="block blue"><h3>1. One activity per line</h3><pre class="raw">Linux 20 commands
+DSA 3 questions
+Project 2 hours
+SQL 1 hour
+English speaking 30 minutes
+Exercise 30 minutes</pre></div>
+      <div class="block blue"><h3>2. Normal sentences</h3><pre class="raw">Solved 3 DSA questions on arrays and practiced 20 Linux commands. Worked on the portfolio project for 2 hours.</pre></div>
+      <div class="block amber"><h3>3. Unfinished work</h3><pre class="raw">DSA: 2 questions, missed the graph problem
+SQL: started but didn't finish, 40 minutes</pre></div>
+      <div class="block green"><h3>4. A new topic (detected automatically)</h3><pre class="raw">Learned Docker basics for 1 hour
+Kubernetes: 30 minutes, read the docs</pre></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>✅ Good to know</h2><ul>
+        <li>Add a number or time to each activity. Scores depend on it.</li>
+        <li>Words like 'missed', 'didn't', 'started' or 'partially' set the status.</li>
+        <li>Separate activities with new lines, commas, or 'and'.</li>
+        <li>Topics you do not usually write are still detected, so use any name.</li></ul></div>
+      <div class="card"><h2>🗓️ Past days</h2><ul>
+        <li>Set the date picker on the Journal to the first past day.</li>
+        <li>Paste the days in Past records and separate them with a line of three dashes (---).</li>
+        <li>Each block is saved as the next day. You never type a date into the notes.</li></ul></div>
+    </div>`;
+};
+
+/* Dashboard */
+RENDER.dashboard = function(){
+  const el = $("#view-dashboard");
+  const header = `<header class="page-head"><h1>Dashboard</h1><p class="muted">Everything here is calculated from your saved records.</p></header>`;
+  if (!db.entries.some(e => e.analysis)) {
+    el.innerHTML = header + `<div class="card empty"><div class="big">🌱</div><h2>No records yet</h2><p class="muted">Log today in the Journal, or add past records there. Charts and badges appear once you have saved entries.</p></div>`;
+    return;
+  }
+  const m = metrics(), days = byDate(), t = today();
+  const last14 = Array.from({length:14}, (_,i) => addDays(t, i-13));
+  const daily = last14.map(d => ({ label: fromISO(d).getDate(), title: d, value: days.has(d) ? Math.round(avg(days.get(d).scores)) : null }));
+  const learn = last14.map(d => ({ label: fromISO(d).getDate(), title: d, value: days.has(d) ? +(days.get(d).learning/60).toFixed(1) : null }));
+  const weekly = Array.from({length:8}, (_,i) => addDays(weekStart(t), -7*(7-i))).map(ws => {
+    const vals = []; for (let i=0;i<7;i++){ const d = addDays(ws,i); if (days.has(d)) vals.push(avg(days.get(d).scores)); }
+    const d = fromISO(ws);
+    return { label: `${d.getDate()}/${d.getMonth()+1}`, title: `Week of ${ws}`, value: vals.length ? Math.round(avg(vals)) : null };
+  });
+  const monthRows = Array.from({length:6}, (_,i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()-i); return toISO(d).slice(0,7); }).map(mk => {
+    const ks = [...days.keys()].filter(k => k.startsWith(mk));
+    const sc = ks.map(k => avg(days.get(k).scores));
+    const lh = ks.reduce((s,k) => s + days.get(k).learning, 0) / 60;
+    return `<tr><td><b>${mk}</b></td><td>${ks.length}</td><td>${sc.length ? Math.round(avg(sc)) : "—"}</td><td>${+lh.toFixed(1)}</td><td>${sc.filter(s => s >= 60).length}</td></tr>`;
+  }).join("");
+  const totals = {};
+  for (const a of allActivities()) totals[a.category] = (totals[a.category]||0) + 1;
+  const catRows = Object.entries(totals).sort((a,b) => b[1]-a[1]).slice(0,10);
+  const max = Math.max(1, ...catRows.map(r => r[1]));
+  const cur = countsIn(addDays(t,-13), t), prev = countsIn(addDays(t,-27), addDays(t,-14));
+  const skillRows = [...new Set([...Object.keys(cur), ...Object.keys(prev)])].sort().map(k => {
+    const c = cur[k]?.count || 0, p = prev[k]?.count || 0, d = c - p;
+    const arrow = d > 0 ? `<span class="up">▲ +${d}</span>` : d < 0 ? `<span class="down">▼ ${d}</span>` : `<span class="muted">–</span>`;
+    return `<tr><td><b>${esc(k)}</b></td><td>${c}</td><td>${p}</td><td>${arrow}</td></tr>`;
+  }).join("");
+  const tier = consistencyTier(activeDaysLast(30));
+  const cards = [["Days tracked", m.totalDays, "g1"], ["Productive days", m.productiveDays, "g5"], ["Average score", m.avgScore ?? "—", "g2"], ["Learning hours", m.learningHours, "g3"], ["Completed activities", m.completedActivities, "g4"], ["Current streak", `${m.streak} 🔥`, "g6"]]
+    .map(([l,v,g]) => `<div class="card metric ${g}"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("");
+  el.innerHTML = header + `
+    <div class="grid">${cards}</div>
+    <div class="card" style="margin-top:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <div class="metric ${tier.cls}" style="padding:18px 22px;border-radius:18px;min-width:220px"><div class="label">Consistency badge</div><div class="value" style="font-size:24px">${tier.icon} ${tier.name}</div></div>
+      <div style="flex:1;min-width:220px"><b>${activeDaysLast(30)} of the last 30 days</b> had an entry.<p class="muted small" style="margin:6px 0 0">${tier.next ? `Reach ${tier.next} active days in 30 to unlock the next tier.` : "Top tier reached. Keep it up."} Gold 25+, Silver 15+, Bronze 7+ days.</p></div>
+    </div>
+    <div class="grid" style="margin-top:4px">
+      <div class="card"><h2>📈 Daily productivity · last 14 days</h2>${barChart(daily,100,"gBar")}<p class="muted small">Average score per day. A flat line means no entry that day.</p></div>
+      <div class="card"><h2>⏱️ Learning hours · last 14 days</h2>${barChart(learn, Math.max(1, ...learn.map(x => x.value||0)), "gBar2")}</div>
+      <div class="card"><h2>🗓️ Weekly trend · last 8 weeks</h2>${barChart(weekly,100,"gBar")}<p class="muted small">Average of daily scores per week (Monday start).</p></div>
+    </div>
+    <div class="card"><h2>📆 Monthly trend</h2><table><tr><th>Month</th><th>Days</th><th>Avg score</th><th>Learning hrs</th><th>Productive</th></tr>${monthRows}</table></div>
+    <div class="grid">
+      <div class="card"><h2>🎨 Topic distribution (all time)</h2>${catRows.length ? catRows.map(([k,v]) => `<div class="hbar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div><span>${v}</span></div>`).join("") : `<p class="muted">No activities yet.</p>`}</div>
+      <div class="card"><h2>🚀 Skill change · last 14 vs previous 14 days</h2>${skillRows ? `<table><tr><th>Topic</th><th>Last 14</th><th>Prev 14</th><th>Change</th></tr>${skillRows}</table>` : `<p class="muted">No activities in the last 28 days.</p>`}</div>
+    </div>`;
+};
+
+/* Insights */
+RENDER.guidance = function(){
+  RENDER.guidanceOnly();
+  RENDER.appguide();
+  $("#view-guidance").insertAdjacentHTML("beforeend", $("#view-appguide").innerHTML);
+};
+RENDER.insights = function(){
+  RENDER.insightsOnly();
+  RENDER.reports();
+  $("#view-insights").insertAdjacentHTML("beforeend", $("#view-reports").innerHTML);
+};
+RENDER.insightsOnly = function(){
+  const el = $("#view-insights");
+  if (!db.entries.some(e => e.analysis)) {
+    el.innerHTML = `<header class="page-head"><h1>Insights</h1></header><div class="card empty"><div class="big">🧠</div><h2>Nothing to analyze yet</h2><p class="muted">Add a few days in the Journal. The app then tracks what needs improvement and gives guidance based on your records.</p></div>`;
+    return;
+  }
+  const needs = needsImprovement(), m = metrics(), tier = consistencyTier(activeDaysLast(30));
+  el.innerHTML = `
+    <header class="page-head"><h1>Insights</h1><p class="muted">Updated automatically from your saved records. Nothing here is typed in by hand.</p></header>
+    <div class="card accent"><h2>🛠️ Needs improvement (auto-tracked)</h2>
+      ${needs.length ? needs.map(n => `<div class="need"><div><b>${esc(n.area)}</b><div class="muted small">${esc(n.reason)}</div><div class="small" style="margin-top:4px">💡 ${esc(n.tip)}</div></div><span class="pill ${n.severity}">${n.severity}</span></div>`).join("")
+        : `<div class="empty" style="padding:20px"><div class="big">🎉</div><p class="muted">Nothing flagged. Every tracked area is at 60% or above.</p></div>`}
+    </div>
+    <div class="card"><h2>🤖 AI guidance based on your data</h2>
+      <div class="row" style="margin-bottom:10px"><button id="aiGuide">✨ Get AI guidance</button><small class="muted" id="aiGuideNote"></small></div>
+      <div id="aiGuideOut"></div>
+      ${buildGuidance().map(g => `<div class="guide"><div class="gi">${g.icon}</div><div><b>${esc(g.title)}</b><div>${esc(g.text)}</div></div></div>`).join("")}
+    </div>
+    <div class="card"><h2>🏅 Badges</h2>
+      <p class="muted small" style="margin-top:-6px">Consistency: <b>${tier.icon} ${tier.name}</b> · ${activeDaysLast(30)} active days in the last 30</p>
+      <div class="badges" style="margin-top:12px">
+        ${badgeList(m).map(b => { const got = b.value >= b.need, pct = Math.round(Math.min(b.value / b.need, 1) * 100);
+          return `<div class="badge ${got ? "on" : ""}"><div class="bi">${b.icon}</div><div style="flex:1"><b>${b.name}</b> ${got ? `<span class="pill hp" style="font-size:10px">Earned</span>` : ""}<div class="muted small">${b.desc}</div><div class="track" style="margin-top:6px"><div class="fill" style="width:${pct}%"></div></div><div class="small muted" style="margin-top:3px">${+Number(b.value).toFixed(1)} / ${b.need}</div></div></div>`; }).join("")}
+      </div>
+    </div>`;
+};
+
+/* Assistant (Claude chat + quick help) */
+const SYSTEM_PROMPT = `You are a friendly study and productivity coach inside the user's personal Productivity and Growth Tracker. Reply in English only, in plain text, short and practical. Use only the saved records provided. Never invent activities, numbers or achievements, and say so if the data is missing. You can also explain how to use the app: writing entries (topics are detected from words, numbers and times), the day score rubric, badges, needs improvement, and past records.`;
+const FAQ = [
+  [`How do I write my day?`, `Write rough notes. Put a number or time next to each activity, for example 2 hours or 3 questions. Use 'missed' or 'didn't' for unfinished work. The Guidance tab has examples.`],
+  [`How do I add old records without typing dates?`, `Use Past records on the Journal page. Set the date picker to the first day, paste the days separated by a line of three dashes (---), and click Import past records. Each block becomes the next day.`],
+  [`What does the score mean?`, `The day score (0-100) uses a visible rubric: volume 30 (5+ countable items), learning 25 (capped at 3 hours), breadth 15 (5 topics), completion 20, and balance 10 (exercise). Only what you wrote is counted.`],
+  [`What is the consistency badge?`, `It counts active days in the last 30. Bronze: 7+ days. Silver: 15+. Gold: 25+.`],
+  [`How is 'Needs improvement' decided?`, `The app checks the last 30 days. An area is flagged below 60% of its target days. A topic is flagged if its activity dropped by more than half over the last 14 days. Issues repeated in 3 or more entries are flagged too.`],
+  [`Which engine analyzed my day?`, `The summary shows AI analysis when Claude is available, and Rule-based analysis when it is not. Both use the same score rubric.`],
+  [`Is my data private?`, `Records are saved only in this browser. When you ask the AI, your question and a summary of recent records are sent to Claude to generate the answer.`],
+];
+const chat = [];
+function summaryText(){
+  const days = byDate(), keys = [...days.keys()].sort().slice(-14), m = metrics();
+  const lines = [`Tracked days: ${m.totalDays}. Streak: ${m.streak}. Average score: ${m.avgScore ?? "n/a"}. Learning hours: ${m.learningHours}. Active days in last 30: ${activeDaysLast(30)}.`];
+  lines.push("Needs improvement (auto-tracked): " + (needsImprovement().map(n => `${n.area} (${n.reason})`).join("; ") || "none"));
+  lines.push("Last 14 tracked days:");
+  for (const k of keys) { const v = days.get(k); lines.push(`${k}: score ${Math.round(avg(v.scores))}, learning ${fmtMin(v.learning)}, topics: ${v.acts.map(describe).join("; ") || "none"}`); }
+  return lines.join("\n").slice(0, 3000);
+}
+async function askAI(question, history, onText){
+  const sf = await getSample();
+  if (!sf) return null;
+  const convo = history.map(h => `${h.role === "user" ? "User" : "Coach"}: ${h.text}`).join("\n");
+  const input = `${SYSTEM_PROMPT}\n\nSaved records:\n${summaryText()}\n\n${convo ? "Conversation so far:\n" + convo + "\n\n" : ""}${question}`;
+  const res = await sf(input, { cache: false, modelTier: "default", onText: onText ? (p) => onText(p.text) : undefined });
+  return res.text;
+}
+function addMsg(role, text){
+  const log = $("#chatLog"), d = document.createElement("div");
+  d.className = "msg " + (role === "user" ? "user" : "coach"); d.textContent = text;
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+async function sendChat(){
+  const inp = $("#chatIn"), q = inp.value.trim();
+  if (!q) return;
+  inp.value = "";
+  const history = chat.slice(-8);
+  chat.push({ role: "user", text: q }); addMsg("user", q);
+  const bubble = addMsg("coach", "Thinking…"), btn = $("#chatSend");
+  btn.disabled = true;
+  try {
+    const sf = await getSample();
+    if (!sf) { bubble.textContent = "AI chat is not available in this viewer. Use Quick help below."; return; }
+    const text = await askAI(q, history, (t) => { bubble.textContent = t; });
+    bubble.textContent = text || "No answer. Please try again.";
+    chat.push({ role: "coach", text: bubble.textContent });
+  } catch (e) {
+    bubble.textContent = e && e.code === "not_granted" ? "AI access was not allowed for this page." : e && e.code === "rate_limited" ? "Too many questions right now. Wait a moment and try again." : "Could not get an answer right now. Please try again.";
+  } finally { btn.disabled = false; }
+}
+RENDER.assistant = function(){
+  const el = $("#view-assistant");
+  el.innerHTML = `
+    <header class="page-head"><h1>AI assistant</h1><p class="muted">Ask about your study plan, your records, or how to use the app.</p></header>
+    <div class="card accent"><div id="chatLog" class="chatlog"></div>
+      <div class="row" style="margin-top:12px"><input id="chatIn" type="text" placeholder="Ask anything, for example: what should I study next?" style="flex:1"><button id="chatSend">Send</button></div>
+      <p id="chatStatus" class="muted small"></p></div>
+    <div class="card"><h2>🔗 Use your ChatGPT</h2><p class="muted small">Copy your records summary, then paste it into ChatGPT and ask there. Only what you copy leaves this page.</p><textarea id="gptText" rows="6" readonly></textarea><button class="ghost sm" id="gptCopy">📋 Copy summary</button> <button class="ghost sm" id="gptShare">📤 Share to a chatbot app</button></div>
+    <div class="card"><h2>📚 Quick help (works without AI)</h2><div class="row" id="faqRow"></div><div id="faqOut" style="margin-top:12px"></div></div>`;
+  $("#faqRow").innerHTML = FAQ.map((f,i) => `<button class="ghost sm" data-faq="${i}">${esc(f[0])}</button>`).join("");
+  el.onclick = (ev) => { const b = ev.target.closest("[data-faq]"); if (b) $("#faqOut").textContent = FAQ[+b.dataset.faq][1]; };
+  $("#chatSend").onclick = sendChat;
+  $("#gptText").value = 'Here is my productivity summary from my tracker. Please help me with my study plan:\n\n' + summaryText();
+  $("#gptShare").onclick = async () => {
+    const text = $("#gptText").value;
+    if (!navigator.share) { toast('Sharing is not available here. Use Copy summary instead.'); return; }
+    try { await navigator.share({ title: 'My productivity summary', text }); }
+    catch { toast('Sharing was cancelled or is not allowed in this view. Use Copy summary.'); }
+  };
+  $("#gptCopy").onclick = async () => {
+    const t = $("#gptText").value;
+    try { await navigator.clipboard.writeText(t); toast('Summary copied. Paste it in ChatGPT.'); }
+    catch { $("#gptText").select(); document.execCommand('copy'); toast('Summary copied. Paste it in ChatGPT.'); }
+  };
+  $("#chatIn").onkeydown = (ev) => { if (ev.key === "Enter") sendChat(); };
+  chat.forEach(m => addMsg(m.role, m.text));
+  getSample().then(sf => { $("#chatStatus").textContent = sf ? "AI is connected. Your records are sent only when you ask a question." : "AI chat is not available in this viewer. Use Quick help below."; });
+};
+
+/* History */
+RENDER.history = function(){
+  const el = $("#view-history");
+  const list = [...db.entries].sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt||"").localeCompare(a.createdAt||""));
+  const cards = list.map(e => `
+    <article class="card hist-item" data-text="${esc((e.date+" "+e.raw).toLowerCase())}">
+      <div class="row between">
+        <div><strong style="font-size:15px">📅 ${e.date}</strong> ${e.analysis ? pill(e.analysis) : `<span class="pill neutral">Not analyzed</span>`} ${e.imported ? `<span class="pill neutral">Past record</span>` : ""}</div>
+        <div class="row"><button class="ghost sm" data-edit="${e.id}">✏️ Edit</button><button class="ghost sm danger" data-del="${e.id}">🗑️ Delete</button></div>
+      </div>
+      <pre class="raw">${esc(e.raw)}</pre>
+      ${e.analysis ? `<div class="chips">${e.analysis.activities.map(x => `<span class="chip">${esc(describe(x))}</span>`).join("")}</div><details><summary>View analysis</summary>${renderAnalysis(e.analysis)}</details>` : ""}
+    </article>`).join("");
+  el.innerHTML = `
+    <header class="page-head"><h1>History</h1><p class="muted">All entries, newest first. Editing an entry re-analyzes it.</p></header>
+    <div class="row" style="margin-bottom:16px"><input type="search" id="hSearch" placeholder="🔍 Search entries and dates" style="flex:1;max-width:380px"></div>
+    ${cards || `<div class="card empty"><div class="big">🗂️</div><p class="muted">No entries yet.</p></div>`}`;
+  $("#hSearch").oninput = (ev) => {
+    const q = ev.target.value.trim().toLowerCase();
+    el.querySelectorAll(".hist-item").forEach(it => it.classList.toggle("hidden", !!q && !it.dataset.text.includes(q)));
+  };
+  el.onclick = (ev) => {
+    const edit = ev.target.closest("[data-edit]"), del = ev.target.closest("[data-del]");
+    if (edit) { editingId = edit.dataset.edit; lastId = editingId; show("journal"); }
+    if (del && del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Click again to delete"; setTimeout(() => { del.dataset.armed = ""; del.textContent = "🗑️ Delete"; }, 4000); return; }
+    if (del) {
+      db.entries = db.entries.filter(x => x.id !== del.dataset.del);
+      persist(); toast("Entry deleted"); RENDER.history();
+    }
+  };
+};
+
+/* Reports */
+function periodStats(from, to){
+  const days = byDate();
+  const dayKeys = [...days.keys()].filter(d => d >= from && d <= to);
+  const scores = dayKeys.map(d => avg(days.get(d).scores));
+  const learning = dayKeys.reduce((s,d) => s + days.get(d).learning, 0);
+  const acts = dayKeys.flatMap(d => days.get(d).acts);
+  const counts = {};
+  acts.forEach(a => counts[a.category] = (counts[a.category]||0) + 1);
+  const weakFreq = {};
+  db.entries.filter(e => e.analysis && e.date >= from && e.date <= to).flatMap(e => e.analysis.weak).forEach(w => weakFreq[w] = (weakFreq[w]||0)+1);
+  return {
+    days: dayKeys.length, productive: scores.filter(s => s >= 60).length,
+    avg: scores.length ? Math.round(avg(scores)) : null,
+    learningHours: +(learning/60).toFixed(1),
+    completed: acts.filter(a => a.status === "completed").length, counts,
+    weak: Object.entries(weakFreq).sort((a,b) => b[1]-a[1]).slice(0,3).map(x => x[0]),
+  };
+}
+function reportHTML(title, cur, prev, allCats){
+  const diff = cur.avg != null && prev.avg != null ? cur.avg - prev.avg : null;
+  const improved = Object.keys(cur.counts).map(c => [c, (cur.counts[c]||0) - (prev.counts[c]||0)]).sort((a,b) => b[1]-a[1])[0];
+  const least = allCats.filter(c => !cur.counts[c]).slice(0,3);
+  const recs = [];
+  if (least.length) recs.push(`Schedule time for ${least.join(", ")}, which had no activity this period.`);
+  if (cur.days && cur.learningHours < 5) recs.push("Target at least 5 hours of learning next period.");
+  if (cur.days && cur.productive < cur.days/2) recs.push("Fewer than half of your tracked days were productive. Aim for one priority task each day.");
+  if (diff != null && diff < 0) recs.push("The average score dropped compared with the previous period. Review the lowest day for causes.");
+  if (!recs.length) recs.push("Keep the current pattern and raise one target slightly.");
+  return `<div class="card accent"><h2>${title}</h2>
+    ${cur.days === 0 ? `<p class="muted">No tracked days in this period yet.</p>` : `
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px">
+      <div class="card metric g1" style="margin:0"><div class="label">Productive days</div><div class="value" style="font-size:22px">${cur.productive} / ${cur.days}</div></div>
+      <div class="card metric g2" style="margin:0"><div class="label">Avg score</div><div class="value" style="font-size:22px">${cur.avg ?? "—"}${diff != null ? ` <small style="font-size:12px">(${diff>=0?"+":""}${diff})</small>` : ""}</div></div>
+      <div class="card metric g3" style="margin:0"><div class="label">Learning hrs</div><div class="value" style="font-size:22px">${cur.learningHours}</div></div>
+      <div class="card metric g5" style="margin:0"><div class="label">Completed</div><div class="value" style="font-size:22px">${cur.completed}</div></div>
+    </div>
+    <div class="block"><h3>🎯 Topics practiced</h3><p style="margin:0">${Object.keys(cur.counts).map(esc).join(", ") || "None"}</p></div>
+    <div class="block green"><h3>📈 Most improved</h3><p style="margin:0">${improved && improved[1] > 0 ? `${esc(improved[0])} (+${improved[1]} activities vs previous period)` : "No clear improvement yet"}</p></div>
+    <div class="block amber"><h3>🥶 Least practiced</h3><p style="margin:0">${least.length ? least.map(esc).join(", ") : "Nothing was neglected in this period"}</p></div>
+    ${listBlock("⚠️ Areas needing improvement", cur.weak, "red")}
+    ${listBlock("💡 Recommendations", recs, "blue")}`}</div>`;
+}
+RENDER.reports = function(){
+  const allCats = [...new Set(allActivities().map(a => a.category))].filter(c => c !== "Other");
+  const wFrom = weekStart(today()), wTo = addDays(wFrom, 6), pwFrom = addDays(wFrom,-7), pwTo = addDays(wFrom,-1);
+  const mNow = new Date();
+  const mFrom = toISO(new Date(mNow.getFullYear(), mNow.getMonth(), 1));
+  const mTo = toISO(new Date(mNow.getFullYear(), mNow.getMonth()+1, 0));
+  const pm = new Date(mNow.getFullYear(), mNow.getMonth()-1, 1);
+  const pmFrom = toISO(pm), pmTo = toISO(new Date(pm.getFullYear(), pm.getMonth()+1, 0));
+  $("#view-reports").innerHTML = `
+    <header class="page-head"><h1>Reports</h1><p class="muted">Weekly and monthly summaries, compared with the previous period.</p></header>
+    ${reportHTML(`📆 Weekly report · ${wFrom} to ${wTo}`, periodStats(wFrom,wTo), periodStats(pwFrom,pwTo), allCats)}
+    ${reportHTML(`🗓️ Monthly report · ${mFrom.slice(0,7)}`, periodStats(mFrom,mTo), periodStats(pmFrom,pmTo), allCats)}`;
+};
+
+/* Placement */
+RENDER.placement = function(){
+  const rows = areaCoverage(), activeDays = activeDaysLast(30);
+  const consistency = Math.round(Math.min(activeDays/25,1)*100);
+  const readiness = db.entries.some(e => e.analysis) ? Math.round(avg([...rows.map(r => r.score), consistency])) : null;
+  const strong = rows.filter(r => r.score >= 70).map(r => r.name);
+  const needs = needsImprovement().filter(n => n.area !== "Recurring issue");
+  $("#view-placement").innerHTML = `
+    <header class="page-head"><h1>Placement readiness</h1><p class="muted">A self-tracking score based on how many different days you practiced each area in the last 30 days. It is not a prediction of placement results.</p></header>
+    <div class="grid">
+      <div class="card metric g1"><div class="label">Readiness score</div><div class="value">${readiness ?? "—"}${readiness!=null?` <small style="font-size:14px">/ 100</small>`:""}</div></div>
+      <div class="card metric g3"><div class="label">Consistency (last 30 days)</div><div class="value">${activeDays} / 30</div></div>
+    </div>
+    <div class="card"><h2>🎯 Area coverage</h2>
+      ${rows.map((r,i) => `<div class="hbar"><span>${esc(r.name)}</span><div class="track"><div class="fill" style="width:${r.score}%;background:linear-gradient(90deg,${HBAR_COLORS[i%HBAR_COLORS.length]},${HBAR_COLORS[(i+3)%HBAR_COLORS.length]})"></div></div><span>${r.days}d</span></div>`).join("")}
+      <p class="muted small" style="margin-top:10px">An area reaches 100% when practiced on its target number of days.</p></div>
+    <div class="grid">
+      <div class="card"><h2>💪 Strong skills</h2>${strong.length ? `<ul>${strong.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>` : `<p class="muted">None yet (70% or more needed).</p>`}</div>
+      <div class="card"><h2>🛠️ Needs improvement (auto)</h2>${needs.length ? `<ul>${needs.map(n=>`<li>${esc(n.area)}</li>`).join("")}</ul>` : `<p class="muted">Nothing flagged right now.</p>`}<p class="muted small">Full details and guidance are in Insights.</p></div>
+    </div>
+    <div class="card"><h2>🗺️ Roadmap for weak areas</h2>
+      ${rows.filter(r => r.score < 70).length ? `<ul>${rows.filter(r => r.score < 70).map(r=>`<li><b>${esc(r.name)}:</b> ${esc(r.tip)}</li>`).join("")}</ul>` : `<p class="muted">Every area is at 70% or above. Keep the consistency going.</p>`}</div>
+    ${placementChanceHTML()}<div class="card"><h2>💰 Estimated salary range (LPA)</h2>
+      <p style="margin:0">Not estimated. A fair range needs real placement data such as offers, CTC, and interview results, which this tracker does not contain. The readiness score is not used to predict salary, because it measures practice, not hiring results.</p></div>`;
+};
+
+/* App Guide */
+RENDER.appguide = function(){
+  $("#view-appguide").innerHTML = `
+    <header class="page-head"><h1>App Guide</h1><p class="muted">Why this app exists, what each section does, and how the scores work.</p></header>
+    <div class="card" style="display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h2 style="margin:0 0 4px">📕 Complete guide (PDF)</h2><p class="muted small" style="margin:0">Why the app was built, every section, how the scores work, how to write entries, and FAQ.</p></div><a href="/_blob/e922c90ed7000fb8becb9be703761d54" target="_blank" rel="noopener" style="text-decoration:none"><span class="pill hp" style="font-size:14px;padding:10px 18px">Open PDF</span></a></div>
+    <div class="card accent"><h2>🎯 Why this app was built</h2><p>Placement preparation spans DSA, Linux, SQL, projects, aptitude, communication, and interviews, and most students track it in scattered notes. This tracker lets you write your day in rough language, measures it with a visible rubric using only what you wrote, and turns your history into guidance on what to practice next.</p></div>
+    <div class="grid">
+      <div class="card"><h2>🗺️ Sections</h2><ul>
+        <li><b>Journal:</b> write and analyze today or any past day, add past records</li>
+        <li><b>Guidance:</b> how to write your day, with examples</li>
+        <li><b>Dashboard:</b> metrics, consistency badge, charts</li>
+        <li><b>Insights:</b> auto-tracked needs improvement, AI guidance, badges</li>
+        <li><b>Assistant:</b> AI chat for doubts</li>
+        <li><b>History:</b> all entries, search, edit, delete</li>
+        <li><b>Reports:</b> weekly and monthly summaries</li>
+        <li><b>Placement:</b> readiness score and roadmap</li>
+        <li><b>App Guide:</b> this overview and the PDF</li>
+        <li><b>Settings:</b> reminder, export, data</li></ul></div>
+      <div class="card"><h2>📐 How scores work</h2><ul>
+        <li><b>Volume</b> 30 points: 5 or more countable items</li>
+        <li><b>Learning</b> 25 points: up to 3 hours of learning</li>
+        <li><b>Breadth</b> 15 points: 5 or more topics</li>
+        <li><b>Completion</b> 20 points: share of completed items</li>
+        <li><b>Balance</b> 10 points: exercise logged</li></ul>
+        <p class="muted small">80+ Highly Productive, 60+ Productive, 40+ Average, below 40 Low Productivity.</p></div>
+    </div>
+    <div class="card"><h2>🚀 Get started in 3 steps</h2><ol>
+      <li>Open Journal, write what you did today, and click Analyze and save.</li>
+      <li>Add earlier days in the Past records box: set the date picker to the first day, separate days with ---, and import.</li>
+      <li>Check Dashboard and Insights after a few entries, and set your reminder time in Settings.</li></ol></div>
+    <div class="card"><h2>🔒 Privacy and limits</h2><p>Records are stored only in this browser, so export regularly from Settings. The Assistant and AI analysis send the text you write, or a summary of recent records, to Claude. Salary is not estimated, because that needs real placement data.</p></div>`;
+};
+
+/* Settings */
+RENDER.settings = function(){
+  const s = db.settings;
+  $("#view-settings").innerHTML = `
+    <header class="page-head"><h1>Settings</h1><p class="muted">Reminder, export, and data.</p></header>
+    <div class="card accent"><h2>⏰ Daily reminder</h2>
+      <label class="check"><input type="checkbox" id="rOn" ${s.reminderOn ? "checked" : ""}> Remind me to log my day</label>
+      <label class="field" style="margin:10px 0"><span>Reminder time</span><input type="time" id="rTime" value="${s.reminderTime}"></label>
+      <div class="row"><button id="rSave">💾 Save reminder</button><button class="ghost" id="rNotify">🔔 Enable browser notifications</button><button class="ghost" id="rTest">👀 Show test reminder</button></div>
+      <p class="muted small">The reminder shows as a banner while this tab is open, and as a browser notification if you allow it. A closed tab cannot send reminders.</p></div>
+    <div class="card"><h2>📤 Export records</h2>
+      <div class="row"><button id="expJson">{ } JSON</button><button class="ghost" id="expCsv">📊 CSV</button></div>
+      <textarea id="expOut" rows="8" readonly placeholder="Your export appears here. Select all, copy, and paste it into a .json or .csv file."></textarea></div>
+    <div class="card"><h2>🧹 Data</h2><p class="muted small">Records are saved only in this browser. Deleted records cannot be recovered.</p><button class="ghost danger" id="clearAll">Delete all records</button> </div>`;
+  $("#rSave").onclick = () => { s.reminderOn = $("#rOn").checked; s.reminderTime = $("#rTime").value || "16:00"; persist(); toast("⏰ Reminder saved"); };
+  $("#rNotify").onclick = async () => {
+    if (!("Notification" in window)) return toast("Notifications are not supported in this browser");
+    const p = await Notification.requestPermission();
+    toast(p === "granted" ? "🔔 Notifications enabled" : "Notification permission was not granted");
+  };
+  $("#rTest").onclick = () => showReminder();
+  $("#expJson").onclick = () => { $("#expOut").value = JSON.stringify(db.entries, null, 2); };
+  $("#expCsv").onclick = () => {
+    const q = (v) => `"${String(v ?? "").replace(/"/g,'""')}"`;
+    const lines = ["date,created_at,raw_text,score,classification,learning_minutes,engine,activities"];
+    [...db.entries].sort((a,b) => a.date.localeCompare(b.date)).forEach(e => {
+      const a = e.analysis || {};
+      lines.push([e.date, e.createdAt, e.raw, a.score, a.classification, a.learningMinutes, a.engine, (a.activities||[]).map(describe).join("; ")].map(q).join(","));
+    });
+    $("#expOut").value = lines.join("\n");
+  };
+  if ($("#delAcc")) $("#delAcc").onclick = () => {
+    const b = $("#delAcc");
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again to delete account'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Delete my account'; }, 4000); return; }
+    const name = localStorage.getItem(SESSION_KEY);
+    if (name) {
+      localStorage.removeItem(accountKey(name));
+      const users = usersAll(); delete users[name];
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+    logout();
+    toast('Account and its records were deleted');
+  };
+  $("#clearAll").onclick = () => {
+    const cb = $("#clearAll"); if (cb.dataset.armed !== "1") { cb.dataset.armed = "1"; cb.textContent = "Click again to delete everything"; setTimeout(() => { cb.dataset.armed = ""; cb.textContent = "Delete all records"; }, 4000); return; }
+    db = DEFAULT_DB(); persist(); editingId = null; lastId = null; importBatch = []; toast("All records deleted"); show("journal");
+  };
+};
+
+/* ================= Career Path: branch, year, mind map, pathway ================= */
+const T = (t, c = null) => ({ t, c });
+const CS_YEARS = {
+  1: { stage: 'Foundations', core: [T('Programming in C or Python','Python'), T('Data structures basics','DSA'), T('Discrete maths and logic')], tools: [T('Linux and terminal','Linux'), T('Git and GitHub','Git & GitHub')], projects: [T('Small console projects','Projects')], career: [T('Communication basics','Communication'), T('Aptitude basics','Aptitude')] },
+  2: { stage: 'Core CS and first projects', core: [T('DSA: arrays, strings, trees','DSA'), T('DBMS and SQL','DBMS'), T('Operating systems','Operating Systems')], tools: [T('Java or C++','Java'), T('HTML, CSS and JavaScript','Web Development')], projects: [T('One full project on GitHub','Projects')], career: [T('Quant and reasoning','Aptitude'), T('Speaking practice','English Speaking')] },
+  3: { stage: 'Specialise and internship', core: [T('Advanced DSA and DP','DSA'), T('System design basics'), T('Computer networks')], tools: [T('React, Node and REST APIs','React'), T('SQL in depth','SQL')], projects: [T('Two projects, one deployed','Projects'), T('Internship or open source')], career: [T('Mock interviews','Interview Prep'), T('Resume and LinkedIn')] },
+  4: { stage: 'Placement season', core: [T('Revise OS, DBMS and networks','Operating Systems'), T('Timed DSA practice','DSA')], tools: [T('Strongest stack, end to end','Backend')], projects: [T('Polish top two projects','Projects')], career: [T('Weekly mock interviews','Interview Prep'), T('Company-wise preparation')] }
+};
+const IT_YEARS = { ...CS_YEARS,
+  2: { ...CS_YEARS[2], tools: [T('Networking and Linux administration','Linux'), T('Cloud basics (AWS or Azure)')] },
+  3: { ...CS_YEARS[3], tools: [T('Docker and CI/CD','Docker'), T('SQL and scripting','SQL')] } };
+const ECE_YEARS = {
+  1: { stage: 'Foundations', core: [T('Circuit basics'), T('Engineering maths'), T('Semiconductor physics')], tools: [T('C programming','C/C++'), T('MATLAB basics')], projects: [T('Simple circuit builds')], career: [T('Communication basics','Communication'), T('Aptitude basics','Aptitude')] },
+  2: { stage: 'Digital and signals', core: [T('Digital electronics'), T('Signals and systems'), T('Analog electronics')], tools: [T('Embedded C','C/C++'), T('Python for automation','Python')], projects: [T('Microcontroller project (Arduino or similar)','Projects')], career: [T('Quant and reasoning','Aptitude'), T('Speaking practice','English Speaking')] },
+  3: { stage: 'Specialise and internship', core: [T('Embedded systems'), T('Communication systems'), T('VLSI or RF basics')], tools: [T('Verilog or VHDL'), T('Linux for embedded','Linux')], projects: [T('Internship in embedded or IoT'), T('IoT project on GitHub','Projects')], career: [T('Mock interviews','Interview Prep'), T('Resume and portfolio')] },
+  4: { stage: 'Placement season', core: [T('Revision of core ECE subjects')], tools: [T('Strongest tool or language')], projects: [T('Polish top two projects','Projects')], career: [T('Weekly mock interviews','Interview Prep'), T('Company-wise preparation')] }
+};
+const MECH_YEARS = {
+  1: { stage: 'Foundations', core: [T('Engineering drawing'), T('Engineering maths'), T('Engineering physics')], tools: [T('AutoCAD basics'), T('Excel for calculations')], projects: [T('Small model or prototype')], career: [T('Communication basics','Communication'), T('Aptitude basics','Aptitude')] },
+  2: { stage: 'Core mechanical', core: [T('Thermodynamics'), T('Strength of materials'), T('Manufacturing processes')], tools: [T('SolidWorks basics'), T('Python or MATLAB for analysis','Python')], projects: [T('Design project','Projects')], career: [T('Quant and reasoning','Aptitude'), T('Speaking practice','English Speaking')] },
+  3: { stage: 'Specialise and internship', core: [T('Machine design'), T('Fluid mechanics'), T('Automation and control')], tools: [T('ANSYS basics (FEA)'), T('PLC or CNC basics')], projects: [T('Internship in industry'), T('CAD project portfolio','Projects')], career: [T('Mock interviews','Interview Prep'), T('Resume and portfolio')] },
+  4: { stage: 'Placement season', core: [T('Revision of core mechanical subjects')], tools: [T('Strongest CAD or analysis tool')], projects: [T('Polish top two projects','Projects')], career: [T('Weekly mock interviews','Interview Prep'), T('Company-wise preparation')] }
+};
+const GEN_YEARS = {
+  1: { stage: 'Foundations', core: [T('Core subject fundamentals'), T('Engineering maths')], tools: [T('Excel or spreadsheets'), T('Computer basics')], projects: [T('One small project')], career: [T('Communication basics','Communication'), T('Aptitude basics','Aptitude')] },
+  2: { stage: 'Core and skills', core: [T('Core branch subjects'), T('Problem solving','DSA')], tools: [T('Python basics','Python'), T('Git and GitHub','Git & GitHub')], projects: [T('Project in your field','Projects')], career: [T('Quant and reasoning','Aptitude'), T('Speaking practice','English Speaking')] },
+  3: { stage: 'Specialise and internship', core: [T('Advanced core subjects')], tools: [T('Industry tool of your field'), T('SQL basics','SQL')], projects: [T('Internship'), T('Portfolio project','Projects')], career: [T('Mock interviews','Interview Prep'), T('Resume and LinkedIn')] },
+  4: { stage: 'Placement season', core: [T('Revision of core subjects')], tools: [T('Strongest tool')], projects: [T('Polish top two projects','Projects')], career: [T('Weekly mock interviews','Interview Prep'), T('Company-wise preparation')] }
+};
+const CAREER = {
+  'Computer Science': { roles: ['Software Developer','Backend Engineer','Full-stack Developer','QA / SDET','Data Analyst'], years: CS_YEARS },
+  'Information Technology': { roles: ['Software Engineer','DevOps / Cloud Engineer','Systems Administrator','Web Developer','QA Analyst'], years: IT_YEARS },
+  'Electronics & Communication': { roles: ['Embedded Engineer','Firmware Engineer','Hardware Design Engineer','Telecom Engineer','VLSI Design Engineer'], years: ECE_YEARS },
+  'Mechanical': { roles: ['CAD / Design Engineer','Manufacturing Engineer','Automotive Engineer','Quality Engineer','Production Planner'], years: MECH_YEARS },
+  'Other engineering': { roles: ['Graduate Engineer Trainee','Technical Analyst','Operations Associate','Specialist in your field'], years: GEN_YEARS }
+};
+function doneCategories(){
+  const from = addDays(today(), -60);
+  return new Set(allActivities().filter(a => a.date >= from).map(a => a.category));
+}
+function mindmapSVG(branch, year, done){
+  const yr = CAREER[branch].years[year];
+  const W = 820, H = 520, cx = 410, cy = 260;
+  const groups = [['core','Core skills',-90],['tools','Tools & tech',0],['projects','Projects',90],['career','Career readiness',180]];
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Mind map"><defs><linearGradient id="mmGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="62" fill="url(#mmGrad)"/><text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">${esc(branch)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" fill="#fff" font-size="12">Year ${year} · ${esc(yr.stage)}</text>`;
+  for (const [key, label, ang] of groups) {
+    const r = ang * Math.PI / 180, gx = cx + Math.cos(r) * 170, gy = cy + Math.sin(r) * 170;
+    s += `<line x1="${cx}" y1="${cy}" x2="${gx}" y2="${gy}" style="stroke:var(--p1);stroke-opacity:.35" stroke-width="3"/>`;
+    s += `<rect x="${gx-70}" y="${gy-17}" width="140" height="34" rx="17" fill="#db2777"/><text x="${gx}" y="${gy+5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${label}</text>`;
+    const items = yr[key] || [], n = items.length;
+    items.forEach((it, i) => {
+      const off = i - (n - 1) / 2;
+      let lx, ly;
+      if (key === 'core') { lx = gx + off * 160; ly = gy - 54; }
+      else if (key === 'projects') { lx = gx + off * 160; ly = gy + 54; }
+      else if (key === 'tools') { lx = gx + 150; ly = gy + off * 58; }
+      else { lx = gx - 150; ly = gy + off * 58; }
+      const isDone = !!(it.c && done.has(it.c));
+      const txt = (isDone ? '✅ ' : '') + (it.t.length > 26 ? it.t.slice(0, 25) + '…' : it.t);
+      s += `<line x1="${gx}" y1="${gy}" x2="${lx}" y2="${ly}" style="stroke:var(--border)" stroke-width="2"/>`;
+      s += `<rect x="${lx-75}" y="${ly-14}" width="150" height="28" rx="14" style="fill:${isDone ? 'var(--good)' : 'var(--chip)'};stroke:var(--border)"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="11" font-weight="600" style="fill:${isDone ? '#fff' : 'var(--text)'}">${esc(txt)}</text>`;
+    });
+  }
+  return s + '</svg>';
+}
+function roadmapHTML(branch, year, done){
+  const cards = [1,2,3,4].map(y => {
+    const yr = CAREER[branch].years[y];
+    const all = [...yr.core, ...yr.tools, ...yr.projects, ...yr.career].filter(x => x.c);
+    const d = all.filter(x => done.has(x.c)).length;
+    const cur = y === year;
+    return `<div class="card ${cur ? 'accent' : ''}" style="${cur ? '' : 'opacity:.88'}"><div class="row between"><b>Year ${y}</b>${cur ? '<span class="pill ai">Your year</span>' : ''}</div><div class="muted small">${esc(yr.stage)}</div><div class="track" style="margin:10px 0"><div class="fill" style="width:${all.length ? Math.round(d / all.length * 100) : 0}%"></div></div><div class="small">${d} of ${all.length} tracked skills started</div></div>`;
+  }).join('');
+  return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${cards}</div>`;
+}
+RENDER.career = function(){
+  const s = db.settings;
+  const branch = CAREER[s.branch] ? s.branch : 'Computer Science';
+  const year = [1,2,3,4].includes(+s.year) ? +s.year : 1;
+  const done = doneCategories();
+  $('#view-career').innerHTML = `
+    <header class="page-head"><h1>Career path</h1><p class="muted">Choose your branch and year. The mind map and pathway show what to learn, and skills turn green when your journal shows recent practice.</p></header>
+    <div class="card accent"><div class="row">
+      <label class="field">Branch<select id="cBranch" style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:9px 12px">${Object.keys(CAREER).map(b => `<option ${b === branch ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>
+      <label class="field">Year<select id="cYear" style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:9px 12px">${[1,2,3,4].map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>Year ${y}</option>`).join('')}</select></label>
+    </div><p class="muted small">Your choice is saved in this browser.</p></div>
+    <div class="card"><h2>🧠 Mind map · Year ${year}</h2>${mindmapSVG(branch, year, done)}</div>
+    <div class="card"><h2>🗺️ Career pathway · ${esc(branch)}</h2>${roadmapHTML(branch, year, done)}</div>
+    <div class="card"><h2>🎯 Target roles</h2><div class="row">${CAREER[branch].roles.map(r => `<span class="chip">${esc(r)}</span>`).join('')}</div></div>
+    <div class="card"><h2>✨ Personal pathway advice</h2>
+      <div class="row"><button id="cAI">Get AI advice for my pathway</button><small class="muted" id="cAINote"></small></div>
+      <div id="cAIOut" style="margin-top:12px"></div>
+      <p class="muted small">Skill lists are a curated reference, not live job-market data. AI advice uses your records and general knowledge, so confirm current requirements on company career pages.</p></div>`;
+  $('#cBranch').onchange = (ev) => { s.branch = ev.target.value; persist(); RENDER.career(); };
+  $('#cYear').onchange = (ev) => { s.year = +ev.target.value; persist(); RENDER.career(); };
+  $('#cAI').onclick = careerAI;
+};
+async function careerAI(){
+  const btn = $('#cAI'), note = $('#cAINote'), out = $('#cAIOut'), s = db.settings;
+  btn.disabled = true; note.textContent = 'Asking AI…';
+  try {
+    const q = `The user studies ${s.branch || 'Computer Science'} in Year ${s.year || 1} of an engineering degree in India. Give pathway advice for the next 3 months: 3 skills to focus on now, 2 projects to build, 1 practice habit, and the target roles to aim for. Base it on the saved records above and quote their real numbers. Say clearly which points come from their records and which are general knowledge. Plain text, numbered, no markdown headings.`;
+    const text = await askAI(q, [], null);
+    if (!text) { note.textContent = 'AI is not available in this viewer. The mind map and pathway above are calculated from your branch and year.'; return; }
+    out.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'guide'; box.style.whiteSpace = 'pre-wrap'; box.textContent = text;
+    out.appendChild(box);
+    note.textContent = 'AI advice based on your branch, year and records.';
+  } catch { note.textContent = 'Could not get AI advice right now.'; }
+  finally { btn.disabled = false; }
+}
+
+/* ================= Assistant & AI guidance buttons ================= */
+document.addEventListener("click", async (ev) => {
+  const t = ev.target;
+  const v = t.closest && t.closest("[data-view-id]");
+  if (v) { lastId = v.dataset.viewId; RENDER.summary(); window.scrollTo(0,0); return; }
+  if (t.id !== "aiGuide") return;
+  const note = $("#aiGuideNote"), out = $("#aiGuideOut");
+  t.disabled = true; note.textContent = "Asking AI…";
+  try {
+    const text = await askAI("Give exactly 5 specific, numbered guidance points for the next 7 days. Base every point only on the saved records above and quote the real numbers. Add one thing the user is doing well. Plain text, no markdown headings.", [], null);
+    if (!text) { note.textContent = "AI is not available in this viewer. The guidance below is calculated from your data."; return; }
+    const box = document.createElement("div");
+    box.className = "guide"; box.style.whiteSpace = "pre-wrap"; box.textContent = text;
+    out.innerHTML = ""; out.appendChild(box);
+    note.textContent = "AI guidance based on your saved records.";
+  } catch { note.textContent = "Could not get AI guidance right now."; }
+  finally { t.disabled = false; }
+});
+
+/* ================= Reminder ================= */
+function showBanner(msg){
+  const b = $("#banner");
+  b.innerHTML = `<span>⏰ ${esc(msg)}</span><button id="bClose">Dismiss</button>`;
+  b.classList.remove("hidden");
+  $("#bClose").onclick = () => b.classList.add("hidden");
+}
+function showReminder(){
+  showBanner("Log today's activities. A few rough lines are enough.");
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification("Productivity Tracker", { body: "Log today's activities." }); } catch {}
+  }
+}
+function checkReminder(){
+  const s = db.settings;
+  if (!s.reminderOn) return;
+  const now = new Date(), hhmm = `${pad(now.getHours())}:${pad(now.getMinutes())}`, t = today();
+  if (hhmm >= s.reminderTime && s.lastReminded !== t && !db.entries.some(e => e.date === t)) {
+    s.lastReminded = t; persist(); showReminder();
+  }
+}
+
+/* ================= Theme, nav, init ================= */
+function applyTheme(t){ document.documentElement.dataset.theme = t; try { localStorage.setItem("pt-theme", t); } catch {} }
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("pt-theme"); } catch {}
+applyTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("#themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$("#nav").innerHTML = Object.entries(VIEWS).map(([k,[icon,label]]) => `<button data-v="${k}">${icon} ${label}</button>`).join("");
+$("#nav").onclick = (ev) => { const b = ev.target.closest("button[data-v]"); if (b) show(b.dataset.v); };
+startApp();
+setInterval(checkReminder, 30000);
+</script>
+</body>
+</html>
